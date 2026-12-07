@@ -1,0 +1,64 @@
+<UserControl x:Class="DevGearbox.Components.SqlFormatterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
+    <ScrollViewer Style="{StaticResource DG.Page}">
+        <Border Style="{StaticResource DG.Panel}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource DG.Text.Label}" Text="INPUT"/>
+                        <ui:TextBox x:Name="SqlInput"
+                                    Style="{StaticResource DG.CodeBox}"
+                                    MinHeight="360"
+                                    MaxHeight="560"
+                                    PlaceholderText="Paste a SQL query here…"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource DG.Text.Label}" Text="OUTPUT"/>
+                        <ui:TextBox x:Name="SqlOutput"
+                                    Style="{StaticResource DG.CodeBox}"
+                                    MinHeight="360"
+                                    MaxHeight="560"
+                                    IsReadOnly="True"
+                                    PlaceholderText="Formatted SQL appears here."/>
+                    </StackPanel>
+                </Grid>
+
+                <WrapPanel Style="{StaticResource DG.Toolbar}" Margin="0,12,0,0">
+                    <ui:Button Content="Format"
+                               Appearance="Primary"
+                               Icon="{ui:SymbolIcon TextGrammarCheckmark24}"
+                               Click="Format_Click"
+                               Margin="0,0,8,8"/>
+                    <ui:Button Content="Copy output"
+                               Appearance="Secondary"
+                               Icon="{ui:SymbolIcon Copy24}"
+                               Click="Copy_Click"
+                               Margin="0,0,8,8"/>
+                    <ui:Button Content="Use output as input"
+                               Appearance="Secondary"
+                               Icon="{ui:SymbolIcon ArrowSwap24}"
+                               Click="Swap_Click"
+                               Margin="0,0,8,8"/>
+                    <ui:Button Content="Clear"
+                               Appearance="Secondary"
+                               Icon="{ui:SymbolIcon Dismiss24}"
+                               Click="Clear_Click"
+                               Margin="0,0,8,8"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

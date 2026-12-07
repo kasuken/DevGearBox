@@ -34,6 +34,8 @@ public class ToolFactory
         // Format & Convert
         new("formatters", "JSON / XML Formatter", SymbolRegular.Braces24, CategoryConversion,
             "Pretty-print and minify JSON and XML", () => new FormattersView(), "beautify minify prettify"),
+        new("sql-formatter", "SQL Formatter", SymbolRegular.Database24, CategoryConversion,
+            "Format SQL queries for easier reading", () => new SqlFormatterView(), "sql query beautify prettify"),
         new("json-csv", "JSON ↔ CSV", SymbolRegular.Table24, CategoryConversion,
             "Convert between JSON and CSV", () => new JsonCsvConverterView(), "spreadsheet excel"),
         new("timestamp", "Timestamp", SymbolRegular.Clock24, CategoryConversion,
