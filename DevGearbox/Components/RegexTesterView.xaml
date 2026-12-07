@@ -1,81 +1,148 @@
-﻿<UserControl x:Class="DevGearbox.Components.RegexTesterView"
+<UserControl x:Class="DevGearbox.Components.RegexTesterView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             mc:Ignorable="d" 
+             mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="800">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <ui:Card Padding="20" Margin="20">
-            <StackPanel>
-                <TextBlock Text="Regular Expression Tester" Style="{StaticResource HeaderStyle}"/>
-                <TextBlock Text="Test regex patterns and see matches in real-time" Opacity="0.8" Margin="0,0,0,15"/>
-                
-                <!-- RegEx Pattern Input -->
-                <Label Content="Regular Expression Pattern:"/>
-                <ui:TextBox Name="RegexInput" TextChanged="RegexInput_TextChanged" FontFamily="Consolas"
-                         ToolTip="Enter your regex pattern (e.g., \d+, [A-Z]\w+, etc.)"/>
-                
-                <!-- Test Text Input -->
-                <Label Content="Test Text:" Margin="0,15,0,3"/>
-                <ui:TextBox Name="TestInput" MinHeight="150" TextChanged="TestInput_TextChanged"
-                         FontFamily="Consolas" TextWrapping="Wrap" AcceptsReturn="True"
-                         ToolTip="Enter text to test against the regex pattern"/>
-                
-                <!-- Test Button -->
-                <ui:Button Content="Test RegEx" Click="TestRegex_Click" Margin="0,10" 
-                           Icon="{ui:SymbolIcon CheckmarkCircle24}"
-                           Appearance="Primary" HorizontalAlignment="Left"
-                           ToolTip="Click to manually test (auto-tests on input change)"/>
-                
-                <!-- Match Count -->
-                <TextBlock Name="MatchCount" Text="Matches: 0" FontSize="14" 
-                           FontWeight="Bold" Margin="0,10,0,5"/>
-                
-                <!-- Results Output -->
-                <Label Content="Match Results:"/>
-                <ui:TextBox Name="ResultOutput" MinHeight="200" IsReadOnly="True" FontFamily="Consolas"
-                         TextWrapping="Wrap" AcceptsReturn="True"
-                         Text="Enter a regex pattern and test text to see results."/>
+    <UserControl.Resources>
+        <Style x:Key="RefToken" TargetType="TextBlock" BasedOn="{StaticResource DG.Text.Accent}">
+            <Setter Property="Margin" Value="0,0,12,4"/>
+        </Style>
+        <Style x:Key="RefText" TargetType="TextBlock" BasedOn="{StaticResource DG.Text.Body}">
+            <Setter Property="Margin" Value="0,0,16,4"/>
+        </Style>
+    </UserControl.Resources>
 
-                <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,20"/>
+    <ScrollViewer Style="{StaticResource DG.Page}">
+        <StackPanel>
+            <!-- Pattern + test text -->
+            <Border Style="{StaticResource DG.Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="PATTERN"/>
+                    <ui:TextBox x:Name="RegexInput"
+                                FontFamily="{StaticResource DG.Font.Mono}" FontSize="13"
+                                PlaceholderText="e.g. (\w+)@(\w+)\.com"
+                                TextChanged="RegexInput_TextChanged"
+                                ToolTip="Enter your regex pattern (e.g. \d+, [A-Z]\w+)"/>
 
-                <!-- Replace Section -->
-                <TextBlock Text="Replace with RegEx" Style="{StaticResource HeaderStyle}"/>
-                
-                <Label Content="Replacement Text:"/>
-                <ui:TextBox Name="ReplacementInput" FontFamily="Consolas"
-                         ToolTip="Enter replacement text (use $1, $2 for groups)"/>
-                
-                <ui:Button Content="Replace" Click="ReplaceText_Click" Margin="0,10" 
-                           Icon="{ui:SymbolIcon ArrowSwap24}"
-                           Appearance="Primary" HorizontalAlignment="Left"/>
-                
-                <Label Content="Replacement Result:"/>
-                <ui:TextBox Name="ReplaceOutput" MinHeight="120" IsReadOnly="True" FontFamily="Consolas"
-                         TextWrapping="Wrap" AcceptsReturn="True"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <CheckBox x:Name="IgnoreCaseCheck" Content="Ignore case" Margin="0,0,16,0"
+                                  Checked="Options_Changed" Unchecked="Options_Changed"/>
+                        <CheckBox x:Name="MultilineCheck" Content="Multiline (^ $ per line)" Margin="0,0,16,0"
+                                  Checked="Options_Changed" Unchecked="Options_Changed"/>
+                    </WrapPanel>
 
-                <!-- Quick Reference -->
-                <Border Height="1" Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,20"/>
-                <TextBlock Text="Quick Reference" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                <TextBlock FontSize="11" TextWrapping="Wrap" Opacity="0.8">
-                    <Run Text="Common Patterns:"/><LineBreak/>
-                    <Run Text="  \d - Digit (0-9)"/><LineBreak/>
-                    <Run Text="  \w - Word character (a-z, A-Z, 0-9, _)"/><LineBreak/>
-                    <Run Text="  \s - Whitespace"/><LineBreak/>
-                    <Run Text="  . - Any character"/><LineBreak/>
-                    <Run Text="  + - One or more"/><LineBreak/>
-                    <Run Text="  * - Zero or more"/><LineBreak/>
-                    <Run Text="  ? - Zero or one"/><LineBreak/>
-                    <Run Text="  [abc] - Any of a, b, or c"/><LineBreak/>
-                    <Run Text="  [^abc] - Not a, b, or c"/><LineBreak/>
-                    <Run Text="  (group) - Capture group"/><LineBreak/>
-                    <Run Text="  ^ - Start of string"/><LineBreak/>
-                    <Run Text="  $ - End of string"/>
-                </TextBlock>
-            </StackPanel>
-        </ui:Card>
+                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="TEST TEXT" Margin="0,16,0,6"/>
+                    <ui:TextBox x:Name="TestInput" Style="{StaticResource DG.CodeBox}" MinHeight="150"
+                                AcceptsTab="False"
+                                PlaceholderText="Text to match against the pattern…"
+                                TextChanged="TestInput_TextChanged"/>
+
+                    <WrapPanel Style="{StaticResource DG.Toolbar}" Margin="0,12,0,0">
+                        <ui:Button Content="Test RegEx" Appearance="Primary" Icon="{ui:SymbolIcon Play24}"
+                                   Click="TestRegex_Click" Margin="0,0,8,8"
+                                   ToolTip="Results update automatically as you type"/>
+                        <ui:Button Content="Clear" Appearance="Secondary" Icon="{ui:SymbolIcon Dismiss24}"
+                                   Click="Clear_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Matches -->
+            <Border Style="{StaticResource DG.Panel}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Click="CopyResults_Click" ToolTip="Copy match results"
+                                   AutomationProperties.Name="Copy match results" Padding="6"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource DG.Text.Title}" Text="Matches" Margin="0,0,12,0"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="MatchCount" Style="{StaticResource DG.Text.Accent}" Text="Matches: 0"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ui:TextBox x:Name="ResultOutput" Style="{StaticResource DG.CodeBox}" MinHeight="200" MaxHeight="480"
+                                IsReadOnly="True"
+                                Text="Enter a regex pattern and test text to see results."/>
+                </StackPanel>
+            </Border>
+
+            <!-- Replace -->
+            <Border Style="{StaticResource DG.Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource DG.Text.Title}" Text="Replace with RegEx"/>
+                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="REPLACEMENT"/>
+                    <ui:TextBox x:Name="ReplacementInput"
+                                FontFamily="{StaticResource DG.Font.Mono}" FontSize="13"
+                                PlaceholderText="Use $1, $2 or ${name} for groups"
+                                ToolTip="Enter replacement text (use $1, $2 for groups)"/>
+
+                    <WrapPanel Style="{StaticResource DG.Toolbar}">
+                        <ui:Button Content="Replace" Appearance="Primary" Icon="{ui:SymbolIcon ArrowSwap24}"
+                                   Click="ReplaceText_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Copy result" Appearance="Secondary" Icon="{ui:SymbolIcon Copy24}"
+                                   Click="CopyReplace_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
+
+                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="RESULT"/>
+                    <ui:TextBox x:Name="ReplaceOutput" Style="{StaticResource DG.CodeBox}" MinHeight="120" MaxHeight="400"
+                                IsReadOnly="True"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Quick reference -->
+            <Border Style="{StaticResource DG.Callout}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource DG.Text.Body}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                               Text="Quick reference" Margin="0,0,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource RefToken}" Text="\d"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource RefText}" Text="Digit (0-9)"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource RefToken}" Text="\w"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource RefText}" Text="Word character (a-z, A-Z, 0-9, _)"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource RefToken}" Text="\s"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource RefText}" Text="Whitespace"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource RefToken}" Text="."/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource RefText}" Text="Any character"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource RefToken}" Text="+  *  ?"/>
+                        <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource RefText}" Text="One or more · zero or more · zero or one"/>
+                        <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource RefToken}" Text="^  $"/>
+                        <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource RefText}" Text="Start · end of string"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource RefToken}" Text="[abc]"/>
+                        <TextBlock Grid.Row="0" Grid.Column="3" Style="{StaticResource RefText}" Text="Any of a, b, or c"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Style="{StaticResource RefToken}" Text="[^abc]"/>
+                        <TextBlock Grid.Row="1" Grid.Column="3" Style="{StaticResource RefText}" Text="Not a, b, or c"/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource RefToken}" Text="(group)"/>
+                        <TextBlock Grid.Row="2" Grid.Column="3" Style="{StaticResource RefText}" Text="Capture group"/>
+                        <TextBlock Grid.Row="3" Grid.Column="2" Style="{StaticResource RefToken}" Text="(?&lt;name&gt;…)"/>
+                        <TextBlock Grid.Row="3" Grid.Column="3" Style="{StaticResource RefText}" Text="Named group"/>
+                        <TextBlock Grid.Row="4" Grid.Column="2" Style="{StaticResource RefToken}" Text="{}{n,m}"/>
+                        <TextBlock Grid.Row="4" Grid.Column="3" Style="{StaticResource RefText}" Text="Between n and m times"/>
+                        <TextBlock Grid.Row="5" Grid.Column="2" Style="{StaticResource RefToken}" Text="\b"/>
+                        <TextBlock Grid.Row="5" Grid.Column="3" Style="{StaticResource RefText}" Text="Word boundary"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>
-

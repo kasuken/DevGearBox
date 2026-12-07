@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
+using DevGearbox.Services;
 using DevGearbox.Utils;
 using Microsoft.Win32;
 using Wpf.Ui.Controls;
@@ -11,17 +11,15 @@ namespace DevGearbox.Components;
 
 public partial class FileEncodingDetectorView : UserControl
 {
-    private readonly SolidColorBrush _defaultBorderBrush;
-    private readonly SolidColorBrush _hoverBorderBrush;
+    private const string DefaultDropBorderBrushKey = "ControlStrokeColorDefaultBrush";
+    private const string HoverDropBorderBrushKey = "AccentFillColorDefaultBrush";
+    private const string IdleStatus = "Drop a file below or browse for one to begin";
+
     private string _lastDetectedEncoding = "";
 
     public FileEncodingDetectorView()
     {
         InitializeComponent();
-        _defaultBorderBrush = TryFindResource("DropBorderBrush") as SolidColorBrush
-                              ?? new SolidColorBrush(Color.FromRgb(0x3E, 0x3E, 0x42));
-        _hoverBorderBrush = TryFindResource("DropHoverBrush") as SolidColorBrush
-                            ?? new SolidColorBrush(Color.FromRgb(0x0E, 0x63, 0x9C));
     }
 
     private void DropArea_DragEnter(object sender, DragEventArgs e)
@@ -29,7 +27,7 @@ public partial class FileEncodingDetectorView : UserControl
         if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
-            DropBorder.BorderBrush = _hoverBorderBrush;
+            SetDropHighlight(true);
         }
         else
         {
@@ -44,12 +42,12 @@ public partial class FileEncodingDetectorView : UserControl
         if (e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             e.Effects = DragDropEffects.Copy;
-            DropBorder.BorderBrush = _hoverBorderBrush;
+            SetDropHighlight(true);
         }
         else
         {
             e.Effects = DragDropEffects.None;
-            DropBorder.BorderBrush = _defaultBorderBrush;
+            SetDropHighlight(false);
         }
 
         e.Handled = true;
@@ -57,13 +55,13 @@ public partial class FileEncodingDetectorView : UserControl
 
     private void DropArea_DragLeave(object sender, DragEventArgs e)
     {
-        DropBorder.BorderBrush = _defaultBorderBrush;
+        SetDropHighlight(false);
         e.Handled = true;
     }
 
     private void DropArea_Drop(object sender, DragEventArgs e)
     {
-        DropBorder.BorderBrush = _defaultBorderBrush;
+        SetDropHighlight(false);
         e.Handled = true;
 
         if (!e.Data.GetDataPresent(DataFormats.FileDrop))
@@ -76,6 +74,14 @@ public partial class FileEncodingDetectorView : UserControl
         {
             ProcessFile(files[0]);
         }
+    }
+
+    private void SetDropHighlight(bool isActive)
+    {
+        // Resource references keep the highlight in sync with runtime theme changes.
+        DropBorder.SetResourceReference(
+            System.Windows.Controls.Border.BorderBrushProperty,
+            isActive ? HoverDropBorderBrushKey : DefaultDropBorderBrushKey);
     }
 
     private void BrowseFile_Click(object sender, RoutedEventArgs e)
@@ -97,10 +103,8 @@ public partial class FileEncodingDetectorView : UserControl
     {
         try
         {
-            // Update file path
             SelectedFileText.Text = filePath;
-            
-            // Get file info
+
             var fileInfo = new FileInfo(filePath);
             if (!fileInfo.Exists)
             {
@@ -109,12 +113,10 @@ public partial class FileEncodingDetectorView : UserControl
                 return;
             }
 
-            // Update file size
             FileSizeText.Text = FormatFileSize(fileInfo.Length);
 
-            // Detect encoding with detailed info
             var detailedResult = FileEncodingDetector.DetectEncodingDetailed(filePath);
-            
+
             if (detailedResult.IsError)
             {
                 DetectedEncodingText.Text = "Error";
@@ -124,31 +126,22 @@ public partial class FileEncodingDetectorView : UserControl
                 TechnicalDetailsText.Text = "Unable to analyze file";
                 SetStatus(detailedResult.EncodingName, InfoBarSeverity.Error);
                 CopyEncodingButton.IsEnabled = false;
+                CopyDetailsButton.IsEnabled = false;
                 _lastDetectedEncoding = "";
             }
             else
             {
-                // Update main encoding display
                 DetectedEncodingText.Text = detailedResult.EncodingName;
                 _lastDetectedEncoding = detailedResult.EncodingName;
-
-                // Update BOM status
-                BomStatusText.Text = detailedResult.HasBOM ? "✓ Yes" : "✗ No";
-
-                // Update confidence
+                BomStatusText.Text = detailedResult.HasBOM ? "Yes" : "No";
                 ConfidenceText.Text = detailedResult.Confidence;
-
-                // Update analysis
                 AnalysisText.Text = detailedResult.Analysis;
-
-                // Update technical details
                 TechnicalDetailsText.Text = BuildTechnicalDetails(detailedResult, fileInfo);
 
-                // Update status
-                SetStatus($"Successfully detected: {detailedResult.EncodingName}", InfoBarSeverity.Success);
-                
-                // Enable copy button
+                SetStatus($"Detected: {detailedResult.EncodingName}", InfoBarSeverity.Success);
+
                 CopyEncodingButton.IsEnabled = true;
+                CopyDetailsButton.IsEnabled = true;
             }
         }
         catch (Exception ex)
@@ -160,21 +153,24 @@ public partial class FileEncodingDetectorView : UserControl
 
     private void CopyEncoding_Click(object sender, RoutedEventArgs e)
     {
-        if (!string.IsNullOrEmpty(_lastDetectedEncoding))
-        {
-            try
-            {
-                Clipboard.SetText(_lastDetectedEncoding);
-                SetStatus("Encoding copied to clipboard", InfoBarSeverity.Success);
-            }
-            catch (Exception ex)
-            {
-                SetStatus($"Failed to copy: {ex.Message}", InfoBarSeverity.Error);
-            }
-        }
+        Notifier.CopyToClipboard(_lastDetectedEncoding, "Encoding");
     }
 
-    private string FormatFileSize(long bytes)
+    private void CopyDetails_Click(object sender, RoutedEventArgs e)
+    {
+        Notifier.CopyToClipboard(
+            string.IsNullOrEmpty(_lastDetectedEncoding) ? null : TechnicalDetailsText.Text,
+            "Technical details");
+    }
+
+    private void Clear_Click(object sender, RoutedEventArgs e)
+    {
+        SelectedFileText.Text = "No file selected";
+        ClearResults();
+        SetStatus(IdleStatus, InfoBarSeverity.Informational);
+    }
+
+    private static string FormatFileSize(long bytes)
     {
         string[] suffixes = { "B", "KB", "MB", "GB", "TB" };
         int suffixIndex = 0;
@@ -189,7 +185,7 @@ public partial class FileEncodingDetectorView : UserControl
         return $"{size:N2} {suffixes[suffixIndex]} ({bytes:N0} bytes)";
     }
 
-    private string BuildTechnicalDetails(FileEncodingDetector.EncodingResult result, FileInfo fileInfo)
+    private static string BuildTechnicalDetails(FileEncodingDetector.EncodingResult result, FileInfo fileInfo)
     {
         var details = $"File: {fileInfo.Name}\n";
         details += $"Path: {fileInfo.FullName}\n";
@@ -198,7 +194,7 @@ public partial class FileEncodingDetectorView : UserControl
         details += $"\nEncoding: {result.EncodingName}\n";
         details += $"BOM: {(result.HasBOM ? "Present" : "Not present")}\n";
         details += $"Confidence: {result.Confidence}\n";
-        
+
         if (!string.IsNullOrEmpty(result.TechnicalNotes))
         {
             details += $"\nNotes:\n{result.TechnicalNotes}";
@@ -216,6 +212,7 @@ public partial class FileEncodingDetectorView : UserControl
         AnalysisText.Text = "—";
         TechnicalDetailsText.Text = "No file analyzed yet";
         CopyEncodingButton.IsEnabled = false;
+        CopyDetailsButton.IsEnabled = false;
         _lastDetectedEncoding = "";
     }
 

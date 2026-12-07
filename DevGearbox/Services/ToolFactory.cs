@@ -1,118 +1,68 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using System.Collections.ObjectModel;
 using DevGearbox.Components;
 using DevGearbox.Models;
+using Wpf.Ui.Controls;
+
 namespace DevGearbox.Services;
+
 public class ToolFactory
 {
+    public const string CategoryEncoding = "Encoding & Security";
+    public const string CategoryConversion = "Format & Convert";
+    public const string CategoryText = "Text & Parsing";
+    public const string CategoryGenerators = "Generators";
+    public const string CategorySystem = "System";
+
     private static ToolFactory? _instance;
+    private IReadOnlyList<ToolItem>? _tools;
+
     public static ToolFactory Instance => _instance ??= new ToolFactory();
+
     private ToolFactory() { }
-    public ObservableCollection<ToolItem> GetAllTools()
-    {
-        return new ObservableCollection<ToolItem>
-        {
-            new ToolItem(
-                "Encoders",
-                "🔄",
-                "Base64 encoding and decoding",
-                new Base64EncoderView()
-            ),
-            new ToolItem(
-                "Formatters",
-                "🧹",
-                "JSON and XML formatting",
-                new FormattersView()
-            ),
-            new ToolItem(
-                "JSON ↔ CSV",
-                "📊",
-                "Convert between JSON and CSV formats",
-                new JsonCsvConverterView()
-            ),
-            new ToolItem(
-                "JWT Analyzer",
-                "🔍",
-                "Decode and analyze JWT tokens",
-                new JwtAnalyzerView()
-            ),
-            new ToolItem(
-                "JWT Debugger",
-                "🐛",
-                "Debug JWT tokens - view header, payload, and signature",
-                new JwtDebuggerView()
-            ),
-            new ToolItem(
-                "Timestamp",
-                "⏰",
-                "Unix timestamp conversions",
-                new TimestampConverterView()
-            ),
-            new ToolItem(
-                "Text Tools",
-                "✂️",
-                "Text transformation utilities",
-                new TextTransformerView()
-            ),
-            new ToolItem(
-                "Hash",
-                "🔐",
-                "Cryptographic hash generation",
-                new HashGeneratorView()
-            ),
-            new ToolItem(
-                "RegEx Tester",
-                "🔎",
-                "Test regular expressions and see matches",
-                new RegexTesterView()
-            ),
-            new ToolItem(
-                "Color Converter",
-                "🎨",
-                "Convert colors between HEX, RGB, HSL, HSB, HWB, CMYK formats",
-                new ColorConverterView()
-            ),
-            new ToolItem(
-                "GUID Generator",
-                "🎲",
-                "Generate GUIDs in all C# formats",
-                new GuidGeneratorView()
-            ),
-            new ToolItem(
-                "Number Base Converter",
-                "🔢",
-                "Convert numbers between Binary, Octal, Decimal, and Hexadecimal",
-                new NumberBaseConverterView()
-            ),
-            new ToolItem(
-                "URL Parser",
-                "🔗",
-                "Parse URLs and extract all components and query parameters",
-                new UrlParserView()
-            ),
-            new ToolItem(
-                "File Encoding",
-                "📂",
-                "Drag a file and quickly discover its encoding",
-                new FileEncodingDetectorView()
-            ),
-            new ToolItem(
-                "Cron Parser",
-                "⏲️",
-                "Parse and understand CRON expressions with detailed breakdown",
-                new CronParserView()
-            ),
-            new ToolItem(
-                "Lorem Ipsum Generator",
-                "📝",
-                "Generate placeholder text of different lengths using Bogus",
-                new LoremIpsumGeneratorView()
-            ),
-            new ToolItem(
-                "Windows Cleaner",
-                "🧼",
-                "Scan and clean temporary files and caches from your Windows machine",
-                new WindowsCleanerView()
-            )
-        };
-    }
+
+    public IReadOnlyList<ToolItem> GetAllTools() => _tools ??=
+    [
+        // Encoding & Security
+        new("base64", "Base64", SymbolRegular.ArrowSwap24, CategoryEncoding,
+            "Encode and decode Base64 strings", () => new Base64EncoderView(), "encode decode b64"),
+        new("hash", "Hash Generator", SymbolRegular.Fingerprint24, CategoryEncoding,
+            "MD5, SHA-1, SHA-256 and SHA-512 hashes", () => new HashGeneratorView(), "md5 sha checksum digest"),
+        new("jwt-analyzer", "JWT Analyzer", SymbolRegular.Key24, CategoryEncoding,
+            "Decode and analyze JWT tokens", () => new JwtAnalyzerView(), "token bearer oauth claims"),
+        new("jwt-debugger", "JWT Debugger", SymbolRegular.Bug24, CategoryEncoding,
+            "Inspect header, payload and signature of a JWT", () => new JwtDebuggerView(), "token signature claims"),
+
+        // Format & Convert
+        new("formatters", "JSON / XML Formatter", SymbolRegular.Braces24, CategoryConversion,
+            "Pretty-print and minify JSON and XML", () => new FormattersView(), "beautify minify prettify"),
+        new("json-csv", "JSON ↔ CSV", SymbolRegular.Table24, CategoryConversion,
+            "Convert between JSON and CSV", () => new JsonCsvConverterView(), "spreadsheet excel"),
+        new("timestamp", "Timestamp", SymbolRegular.Clock24, CategoryConversion,
+            "Convert Unix timestamps to dates and back", () => new TimestampConverterView(), "epoch unix date time"),
+        new("number-base", "Number Base", SymbolRegular.Calculator24, CategoryConversion,
+            "Binary, octal, decimal and hexadecimal", () => new NumberBaseConverterView(), "hex binary octal radix"),
+        new("color", "Color Converter", SymbolRegular.Color24, CategoryConversion,
+            "HEX, RGB, HSL, HSB, HWB and CMYK", () => new ColorConverterView(), "rgb hex hsl cmyk palette"),
+
+        // Text & Parsing
+        new("text", "Text Tools", SymbolRegular.TextCaseTitle24, CategoryText,
+            "Change case, sort, trim and transform text", () => new TextTransformerView(), "upper lower camel snake case"),
+        new("regex", "RegEx Tester", SymbolRegular.DocumentSearch24, CategoryText,
+            "Test regular expressions and replacements", () => new RegexTesterView(), "regular expression match replace"),
+        new("url", "URL Parser", SymbolRegular.Link24, CategoryText,
+            "Break a URL into its components and query parameters", () => new UrlParserView(), "uri query string encode"),
+        new("cron", "Cron Parser", SymbolRegular.CalendarClock24, CategoryText,
+            "Explain CRON expressions in plain language", () => new CronParserView(), "schedule job crontab"),
+        new("file-encoding", "File Encoding", SymbolRegular.DocumentData24, CategoryText,
+            "Detect the encoding and BOM of any file", () => new FileEncodingDetectorView(), "utf8 utf16 bom charset"),
+
+        // Generators
+        new("guid", "GUID Generator", SymbolRegular.BracesVariable24, CategoryGenerators,
+            "Generate GUIDs in every C# format", () => new GuidGeneratorView(), "uuid unique id"),
+        new("lorem", "Lorem Ipsum", SymbolRegular.TextDescription24, CategoryGenerators,
+            "Generate placeholder text", () => new LoremIpsumGeneratorView(), "placeholder dummy text"),
+
+        // System
+        new("cleaner", "Windows Cleaner", SymbolRegular.Broom24, CategorySystem,
+            "Scan and clean temporary files and caches", () => new WindowsCleanerView(), "temp cache disk cleanup"),
+    ];
 }

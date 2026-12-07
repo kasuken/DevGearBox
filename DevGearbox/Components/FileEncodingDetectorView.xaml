@@ -1,246 +1,173 @@
-﻿<UserControl x:Class="DevGearbox.Components.FileEncodingDetectorView"
+<UserControl x:Class="DevGearbox.Components.FileEncodingDetectorView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             mc:Ignorable="d" 
+             mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
-    <UserControl.Resources>
-        <SolidColorBrush x:Key="DropBorderBrush" Color="#3E3E42"/>
-        <SolidColorBrush x:Key="DropHoverBrush" Color="#0E639C"/>
-        <SolidColorBrush x:Key="DropBackgroundBrush" Color="#252526"/>
-    </UserControl.Resources>
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <ScrollViewer Style="{StaticResource DG.Page}">
+        <StackPanel>
+            <!-- Status -->
+            <ui:InfoBar x:Name="StatusInfoBar"
+                        Title="Drop a file below or browse for one to begin"
+                        Severity="Informational"
+                        IsOpen="True"
+                        IsClosable="False"
+                        Margin="0,0,0,16"/>
 
-        <!-- Header -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="File Encoding Detector" Style="{StaticResource HeaderStyle}"/>
-            <TextBlock Text="Analyze text file encodings with detailed information about BOM, confidence, and characteristics" 
-                       FontSize="12" Opacity="0.7"/>
-        </StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1.2*"/>
+                </Grid.ColumnDefinitions>
 
-        <!-- Status InfoBar -->
-        <ui:InfoBar Grid.Row="1"
-                    Name="StatusInfoBar"
-                    Title="Drag a file below or choose one to begin"
-                    Severity="Informational"
-                    IsOpen="True"
-                    IsClosable="False"
-                    Margin="0,0,0,15"/>
+                <!-- Drop zone -->
+                <Border Grid.Column="0" Style="{StaticResource DG.Panel}"
+                        AllowDrop="True"
+                        Drop="DropArea_Drop"
+                        DragEnter="DropArea_DragEnter"
+                        DragOver="DropArea_DragOver"
+                        DragLeave="DropArea_DragLeave">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource DG.Text.Label}" Text="FILE"/>
 
-        <!-- Main Content -->
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="15"/>
-                <ColumnDefinition Width="1.2*"/>
-            </Grid.ColumnDefinitions>
+                        <Border x:Name="DropBorder"
+                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                BorderThickness="2"
+                                CornerRadius="{StaticResource DG.Radius}"
+                                Padding="20"
+                                MinHeight="240">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ui:SymbolIcon Symbol="DocumentData24" FontSize="44"
+                                               HorizontalAlignment="Center" Margin="0,0,0,12"
+                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                                <TextBlock Style="{StaticResource DG.Text.Title}" Text="Drop a file here"
+                                           HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource DG.Text.Caption}" Text="or"
+                                           HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                <ui:Button Content="Browse files"
+                                           Appearance="Primary"
+                                           HorizontalAlignment="Center"
+                                           Click="BrowseFile_Click"
+                                           Icon="{ui:SymbolIcon FolderOpen24}"/>
+                            </StackPanel>
+                        </Border>
 
-            <!-- Drop Zone Card -->
-            <ui:Card Grid.Column="0" Padding="20" AllowDrop="True"
-                     Drop="DropArea_Drop"
-                     DragEnter="DropArea_DragEnter"
-                     DragOver="DropArea_DragOver"
-                     DragLeave="DropArea_DragLeave">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                        <TextBlock Style="{StaticResource DG.Text.Label}" Text="SELECTED FILE" Margin="0,16,0,6"/>
+                        <Border Style="{StaticResource DG.Inset}">
+                            <TextBlock x:Name="SelectedFileText"
+                                       Style="{StaticResource DG.Text.Mono}"
+                                       FontSize="12"
+                                       Text="No file selected"/>
+                        </Border>
 
-                    <TextBlock Grid.Row="0" Text="Select File" 
-                               FontSize="14" FontWeight="SemiBold" 
-                               Margin="0,0,0,15"/>
+                        <WrapPanel Style="{StaticResource DG.Toolbar}" Margin="0,12,0,0">
+                            <ui:Button Content="Clear" Appearance="Secondary"
+                                       Icon="{ui:SymbolIcon Dismiss24}"
+                                       Click="Clear_Click" Margin="0,0,8,8"/>
+                        </WrapPanel>
 
-                    <Border Grid.Row="1" Name="DropBorder"
-                            BorderBrush="{StaticResource DropBorderBrush}"
-                            BorderThickness="2"
-                            CornerRadius="8"
-                            Background="{StaticResource DropBackgroundBrush}"
-                            Padding="20"
-                            MinHeight="250">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock Text="📂" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,15"/>
-                            <TextBlock Text="Drop file here" 
-                                       FontSize="16" FontWeight="SemiBold" 
-                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                            <TextBlock Text="or" 
-                                       Opacity="0.6"
-                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                            <ui:Button Content="Browse Files"
-                                       Width="150"
-                                       Appearance="Primary"
-                                       Click="BrowseFile_Click"
-                                       Icon="{ui:SymbolIcon FolderOpen24}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <StackPanel Grid.Row="2" Margin="0,15,0,0">
-                        <TextBlock Text="Selected File" 
-                                   FontSize="12" FontWeight="SemiBold" 
-                                   Opacity="0.7" Margin="0,0,0,5"/>
-                        <TextBlock Name="SelectedFileText"
-                                   Text="No file selected"
-                                   TextWrapping="Wrap"
-                                   Opacity="0.6"
-                                   FontSize="11"/>
+                        <Border Style="{StaticResource DG.Callout}" Margin="0,8,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource DG.Text.Body}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                           Text="Detection methods" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource DG.Text.Caption}" Text="BOM signatures (UTF-8, UTF-16, UTF-32)"/>
+                                <TextBlock Style="{StaticResource DG.Text.Caption}" Text="Heuristic analysis (ASCII, UTF-8, Windows-1252)"/>
+                                <TextBlock Style="{StaticResource DG.Text.Caption}" Text="Binary file detection"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Grid>
-            </ui:Card>
+                </Border>
 
-            <!-- Results Card -->
-            <ui:Card Grid.Column="2" Padding="20">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                <!-- Results -->
+                <Border Grid.Column="2" Style="{StaticResource DG.Panel}">
+                    <StackPanel x:Name="ResultsPanel">
+                        <DockPanel Margin="0,0,0,12">
+                            <WrapPanel DockPanel.Dock="Right">
+                                <ui:Button x:Name="CopyEncodingButton"
+                                           Content="Copy encoding"
+                                           Appearance="Secondary"
+                                           Icon="{ui:SymbolIcon Copy24}"
+                                           Click="CopyEncoding_Click"
+                                           IsEnabled="False"
+                                           Margin="0,0,8,0"/>
+                                <ui:Button x:Name="CopyDetailsButton"
+                                           Appearance="Transparent"
+                                           Icon="{ui:SymbolIcon DocumentCopy24}"
+                                           Click="CopyDetails_Click"
+                                           IsEnabled="False"
+                                           ToolTip="Copy technical details"
+                                           AutomationProperties.Name="Copy technical details"
+                                           Padding="6"/>
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource DG.Text.Title}" Text="Detection results"
+                                       Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
 
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="Detection Results" 
-                                   FontSize="14" FontWeight="SemiBold" 
-                                   VerticalAlignment="Center"/>
-                        <ui:Button Name="CopyEncodingButton"
-                                   Content="Copy Encoding"
-                                   Click="CopyEncoding_Click"
-                                   Icon="{ui:SymbolIcon Copy24}"
-                                   FontSize="11"
-                                   Padding="8,4"
-                                   Margin="10,0,0,0"
-                                   IsEnabled="False"/>
-                    </StackPanel>
+                        <!-- Encoding -->
+                        <Border Style="{StaticResource DG.Tile}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource DG.Text.Label}" Text="DETECTED ENCODING"/>
+                                <TextBlock x:Name="DetectedEncodingText"
+                                           Style="{StaticResource DG.Text.Accent}"
+                                           FontSize="20"
+                                           Text="—"/>
+                            </StackPanel>
+                        </Border>
 
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Name="ResultsPanel">
-                            <!-- Encoding Result -->
-                            <Border Background="#2D2D30" 
-                                    BorderBrush="#3E3E42" 
-                                    BorderThickness="1" 
-                                    CornerRadius="6" 
-                                    Padding="15"
-                                    Margin="0,0,0,15">
+                        <!-- Stats -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource DG.Tile}">
                                 <StackPanel>
-                                    <TextBlock Text="Detected Encoding" 
-                                               FontSize="11" 
-                                               Opacity="0.7" 
-                                               Margin="0,0,0,5"/>
-                                    <TextBlock Name="DetectedEncodingText"
-                                               Text="—"
-                                               FontFamily="Consolas"
-                                               FontSize="18"
-                                               FontWeight="SemiBold"/>
+                                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="FILE SIZE"/>
+                                    <TextBlock x:Name="FileSizeText" Style="{StaticResource DG.Text.Mono}" Text="—"/>
                                 </StackPanel>
                             </Border>
+                            <Border Grid.Column="2" Style="{StaticResource DG.Tile}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="BOM"/>
+                                    <TextBlock x:Name="BomStatusText" Style="{StaticResource DG.Text.Mono}" Text="—"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="4" Style="{StaticResource DG.Tile}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="CONFIDENCE"/>
+                                    <TextBlock x:Name="ConfidenceText" Style="{StaticResource DG.Text.Mono}" Text="—"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
 
-                            <!-- File Details -->
-                            <TextBlock Text="File Information" 
-                                       FontSize="12" 
-                                       FontWeight="SemiBold" 
-                                       Margin="0,0,0,10"/>
-                            
-                            <Grid Margin="0,0,0,15">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
+                        <!-- Analysis -->
+                        <TextBlock Style="{StaticResource DG.Text.Label}" Text="ANALYSIS"/>
+                        <TextBlock x:Name="AnalysisText"
+                                   Style="{StaticResource DG.Text.Body}"
+                                   Text="—"
+                                   Margin="0,0,0,16"/>
 
-                                <TextBlock Grid.Row="0" Grid.Column="0" 
-                                           Text="File Size:" 
-                                           Opacity="0.7" 
-                                           Margin="0,0,10,8"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" 
-                                           Name="FileSizeText"
-                                           Text="—"
-                                           FontFamily="Consolas"
-                                           Margin="0,0,0,8"/>
-
-                                <TextBlock Grid.Row="1" Grid.Column="0" 
-                                           Text="BOM Present:" 
-                                           Opacity="0.7" 
-                                           Margin="0,0,10,8"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" 
-                                           Name="BomStatusText"
-                                           Text="—"
-                                           FontFamily="Consolas"
-                                           Margin="0,0,0,8"/>
-
-                                <TextBlock Grid.Row="2" Grid.Column="0" 
-                                           Text="Confidence:" 
-                                           Opacity="0.7" 
-                                           Margin="0,0,10,8"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" 
-                                           Name="ConfidenceText"
-                                           Text="—"
-                                           FontFamily="Consolas"
-                                           Margin="0,0,0,8"/>
-
-                                <TextBlock Grid.Row="3" Grid.Column="0" 
-                                           Text="Analysis:" 
-                                           Opacity="0.7" 
-                                           Margin="0,0,10,0"
-                                           VerticalAlignment="Top"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" 
-                                           Name="AnalysisText"
-                                           Text="—"
-                                           TextWrapping="Wrap"
-                                           FontSize="11"
-                                           Opacity="0.9"/>
-                            </Grid>
-
-                            <!-- Technical Details -->
-                            <Expander Header="Technical Details" 
-                                      FontSize="12" 
-                                      FontWeight="SemiBold"
-                                      IsExpanded="False">
-                                <Border Background="#2D2D30" 
-                                        BorderBrush="#3E3E42" 
-                                        BorderThickness="1" 
-                                        CornerRadius="4" 
-                                        Padding="10"
-                                        Margin="0,5,0,0">
-                                    <TextBlock Name="TechnicalDetailsText"
-                                               Text="No file analyzed yet"
-                                               TextWrapping="Wrap"
-                                               FontFamily="Consolas"
-                                               FontSize="10"
-                                               Opacity="0.8"/>
-                                </Border>
-                            </Expander>
-                        </StackPanel>
-                    </ScrollViewer>
-
-                    <!-- Info Card -->
-                    <ui:Card Grid.Row="2" Padding="12" Margin="0,15,0,0">
-                        <StackPanel>
-                            <TextBlock FontSize="11" FontWeight="SemiBold" Margin="0,0,0,5">
-                                💡 Detection Methods
-                            </TextBlock>
-                            <TextBlock FontSize="10" Opacity="0.7" TextWrapping="Wrap">
-                                • BOM signatures (UTF-8, UTF-16, UTF-32)
-                                <LineBreak/>
-                                • Heuristic analysis (ASCII, UTF-8, Windows-1252)
-                                <LineBreak/>
-                                • Binary file detection
-                            </TextBlock>
-                        </StackPanel>
-                    </ui:Card>
-                </Grid>
-            </ui:Card>
-        </Grid>
-    </Grid>
+                        <!-- Technical details -->
+                        <Expander Header="Technical details" IsExpanded="False">
+                            <Border Style="{StaticResource DG.Inset}" Margin="0,8,0,0">
+                                <TextBlock x:Name="TechnicalDetailsText"
+                                           Style="{StaticResource DG.Text.Mono}"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                           Text="No file analyzed yet"/>
+                            </Border>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
-

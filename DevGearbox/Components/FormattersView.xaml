@@ -1,50 +1,92 @@
-﻿<UserControl x:Class="DevGearbox.Components.FormattersView"
+<UserControl x:Class="DevGearbox.Components.FormattersView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-             mc:Ignorable="d" 
+             mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="800">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="20">
+    <ScrollViewer Style="{StaticResource DG.Page}">
+        <StackPanel>
             <!-- JSON Formatter -->
-            <ui:Card Padding="20" Margin="0,0,0,20">
+            <Border Style="{StaticResource DG.Panel}">
                 <StackPanel>
-                    <TextBlock Text="JSON Formatter" Style="{StaticResource HeaderStyle}"/>
-                    <Label Content="Input JSON:"/>
-                    <ui:TextBox Name="JsonInput" MinHeight="200" FontFamily="Consolas" TextWrapping="Wrap" AcceptsReturn="True"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,10">
-                        <ui:Button Content="Format (Pretty)" Click="FormatJson_Click" 
-                                   Icon="{ui:SymbolIcon TextGrammarCheckmark24}"
-                                   Appearance="Primary"
-                                   Margin="0,0,10,0"/>
-                        <ui:Button Content="Minify" Click="MinifyJson_Click"
-                                   Icon="{ui:SymbolIcon TextCollapse24}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <ui:SymbolIcon Symbol="Braces24" FontSize="18" Margin="0,0,8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Style="{StaticResource DG.Text.Title}" Text="JSON" Margin="0" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <Label Content="Output:"/>
-                    <ui:TextBox Name="JsonOutput" MinHeight="200" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap" AcceptsReturn="True"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource DG.Text.Label}" Text="INPUT"/>
+                            <ui:TextBox x:Name="JsonInput" Style="{StaticResource DG.CodeBox}" MinHeight="240" MaxHeight="480"
+                                        PlaceholderText="Paste JSON here…"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource DG.Text.Label}" Text="OUTPUT"/>
+                            <ui:TextBox x:Name="JsonOutput" Style="{StaticResource DG.CodeBox}" MinHeight="240" MaxHeight="480"
+                                        IsReadOnly="True" PlaceholderText="Formatted JSON appears here."/>
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel Style="{StaticResource DG.Toolbar}" Margin="0,12,0,0">
+                        <ui:Button Content="Format" Appearance="Primary" Icon="{ui:SymbolIcon TextGrammarCheckmark24}"
+                                   Click="FormatJson_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Minify" Appearance="Secondary" Icon="{ui:SymbolIcon TextCollapse24}"
+                                   Click="MinifyJson_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Copy output" Appearance="Secondary" Icon="{ui:SymbolIcon Copy24}"
+                                   Click="CopyJson_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Use output as input" Appearance="Secondary" Icon="{ui:SymbolIcon ArrowSwap24}"
+                                   Click="SwapJson_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Clear" Appearance="Secondary" Icon="{ui:SymbolIcon Dismiss24}"
+                                   Click="ClearJson_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
                 </StackPanel>
-            </ui:Card>
-            
+            </Border>
+
             <!-- XML Formatter -->
-            <ui:Card Padding="20">
+            <Border Style="{StaticResource DG.Panel}">
                 <StackPanel>
-                    <TextBlock Text="XML Formatter" Style="{StaticResource HeaderStyle}"/>
-                    <Label Content="Input XML:"/>
-                    <ui:TextBox Name="XmlInput" MinHeight="200" FontFamily="Consolas" TextWrapping="Wrap" AcceptsReturn="True"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,10">
-                        <ui:Button Content="Format (Pretty)" Click="FormatXml_Click"
-                                   Icon="{ui:SymbolIcon TextGrammarCheckmark24}"
-                                   Appearance="Primary"
-                                   Margin="0,0,10,0"/>
-                        <ui:Button Content="Minify" Click="MinifyXml_Click"
-                                   Icon="{ui:SymbolIcon TextCollapse24}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <ui:SymbolIcon Symbol="Code24" FontSize="18" Margin="0,0,8,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                        <TextBlock Style="{StaticResource DG.Text.Title}" Text="XML" Margin="0" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <Label Content="Output:"/>
-                    <ui:TextBox Name="XmlOutput" MinHeight="200" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap" AcceptsReturn="True"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource DG.Text.Label}" Text="INPUT"/>
+                            <ui:TextBox x:Name="XmlInput" Style="{StaticResource DG.CodeBox}" MinHeight="240" MaxHeight="480"
+                                        PlaceholderText="Paste XML here…"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource DG.Text.Label}" Text="OUTPUT"/>
+                            <ui:TextBox x:Name="XmlOutput" Style="{StaticResource DG.CodeBox}" MinHeight="240" MaxHeight="480"
+                                        IsReadOnly="True" PlaceholderText="Formatted XML appears here."/>
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel Style="{StaticResource DG.Toolbar}" Margin="0,12,0,0">
+                        <ui:Button Content="Format" Appearance="Primary" Icon="{ui:SymbolIcon TextGrammarCheckmark24}"
+                                   Click="FormatXml_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Minify" Appearance="Secondary" Icon="{ui:SymbolIcon TextCollapse24}"
+                                   Click="MinifyXml_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Copy output" Appearance="Secondary" Icon="{ui:SymbolIcon Copy24}"
+                                   Click="CopyXml_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Use output as input" Appearance="Secondary" Icon="{ui:SymbolIcon ArrowSwap24}"
+                                   Click="SwapXml_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Clear" Appearance="Secondary" Icon="{ui:SymbolIcon Dismiss24}"
+                                   Click="ClearXml_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
                 </StackPanel>
-            </ui:Card>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

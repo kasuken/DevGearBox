@@ -1,6 +1,8 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
+using DevGearbox.Services;
+using Wpf.Ui.Controls;
 
 namespace DevGearbox.Components;
 
@@ -35,23 +37,18 @@ public partial class JwtDebuggerView : UserControl
             }
 
             var result = Utils.JwtAnalyzer.DebugJwt(JwtTokenInput.Text);
-            
+
             HeaderOutput.Text = result.Header;
             PayloadOutput.Text = result.Payload;
             SignatureOutput.Text = result.Signature;
-            
-            // Update status
+
             if (!string.IsNullOrEmpty(result.Error))
             {
-                StatusText.Text = $"❌ Error: {result.Error}";
-                StatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromRgb(206, 145, 120)); // Red
+                SetStatus($"Error: {result.Error}", SymbolRegular.ErrorCircle24, "SystemFillColorCriticalBrush");
             }
             else
             {
-                StatusText.Text = "✅ JWT Token decoded successfully";
-                StatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-                    System.Windows.Media.Color.FromRgb(78, 201, 176)); // Green
+                SetStatus("JWT token decoded successfully", SymbolRegular.CheckmarkCircle24, "SystemFillColorSuccessBrush");
             }
         }
         catch (Exception ex)
@@ -59,10 +56,16 @@ public partial class JwtDebuggerView : UserControl
             HeaderOutput.Text = "";
             PayloadOutput.Text = "";
             SignatureOutput.Text = "";
-            StatusText.Text = $"❌ Error: {ex.Message}";
-            StatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(206, 145, 120)); // Red
+            SetStatus($"Error: {ex.Message}", SymbolRegular.ErrorCircle24, "SystemFillColorCriticalBrush");
         }
+    }
+
+    private void SetStatus(string message, SymbolRegular symbol, string brushKey)
+    {
+        StatusText.Text = message;
+        StatusText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, brushKey);
+        StatusIcon.Symbol = symbol;
+        StatusIcon.SetResourceReference(IconElement.ForegroundProperty, brushKey);
     }
 
     private void ClearOutputs()
@@ -70,35 +73,23 @@ public partial class JwtDebuggerView : UserControl
         HeaderOutput.Text = "";
         PayloadOutput.Text = "";
         SignatureOutput.Text = "";
-        StatusText.Text = "Enter a JWT token to decode";
-        StatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-            System.Windows.Media.Color.FromRgb(156, 220, 254)); // Cyan
+        SetStatus("Enter a JWT token to decode", SymbolRegular.Info24, "TextFillColorSecondaryBrush");
     }
 
-    private void CopyHeader_Click(object sender, RoutedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(HeaderOutput.Text))
-        {
-            Clipboard.SetText(HeaderOutput.Text);
-            StatusText.Text = "✅ Header copied to clipboard";
-        }
-    }
+    private void CopyHeader_Click(object sender, RoutedEventArgs e) =>
+        Notifier.CopyToClipboard(HeaderOutput.Text, "Header");
 
-    private void CopyPayload_Click(object sender, RoutedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(PayloadOutput.Text))
-        {
-            Clipboard.SetText(PayloadOutput.Text);
-            StatusText.Text = "✅ Payload copied to clipboard";
-        }
-    }
+    private void CopyPayload_Click(object sender, RoutedEventArgs e) =>
+        Notifier.CopyToClipboard(PayloadOutput.Text, "Payload");
 
-    private void CopySignature_Click(object sender, RoutedEventArgs e)
+    private void CopySignature_Click(object sender, RoutedEventArgs e) =>
+        Notifier.CopyToClipboard(SignatureOutput.Text, "Signature");
+
+    private void Paste_Click(object sender, RoutedEventArgs e)
     {
-        if (!string.IsNullOrEmpty(SignatureOutput.Text))
+        if (Clipboard.ContainsText())
         {
-            Clipboard.SetText(SignatureOutput.Text);
-            StatusText.Text = "✅ Signature copied to clipboard";
+            JwtTokenInput.Text = Clipboard.GetText().Trim();
         }
     }
 
@@ -108,4 +99,3 @@ public partial class JwtDebuggerView : UserControl
         ClearOutputs();
     }
 }
-

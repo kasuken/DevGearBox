@@ -32,7 +32,7 @@ public static class UrlParser
         try
         {
             // Try to parse as URI
-            Uri uri;
+            Uri? uri;
             
             // If URL doesn't have a scheme, add http://
             if (!url.Contains("://"))

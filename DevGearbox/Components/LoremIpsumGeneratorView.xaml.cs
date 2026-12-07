@@ -1,88 +1,98 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using DevGearbox.Services;
+
 namespace DevGearbox.Components;
+
 public partial class LoremIpsumGeneratorView : UserControl
 {
+    private const string DefaultStatus = "Pick a length and click Generate.";
+
     public LoremIpsumGeneratorView()
     {
         InitializeComponent();
     }
+
     private void LengthComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (CustomPanel == null) return;
         // Show custom count input only when Custom is selected (index 4)
-        CustomPanel.Visibility = LengthComboBox.SelectedIndex == 4 
-            ? Visibility.Visible 
+        CustomPanel.Visibility = LengthComboBox.SelectedIndex == 4
+            ? Visibility.Visible
             : Visibility.Collapsed;
     }
-    private void Generate_Click(object sender, RoutedEventArgs e)
+
+    private void CustomCountText_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            Generate();
+            e.Handled = true;
+        }
+    }
+
+    private void Generate_Click(object sender, RoutedEventArgs e) => Generate();
+
+    private void Generate()
     {
         try
         {
-            var selectedIndex = LengthComboBox.SelectedIndex;
-            string generatedText = "";
-            switch (selectedIndex)
+            string generatedText;
+            switch (LengthComboBox.SelectedIndex)
             {
-                case 0: // Short
-                    generatedText = Utils.LoremIpsumGenerator.Generate(
-                        Utils.LoremIpsumGenerator.TextLength.Short);
-                    StatusText.Text = "✅ Generated 1 paragraph";
+                case 1:
+                    generatedText = Utils.LoremIpsumGenerator.Generate(Utils.LoremIpsumGenerator.TextLength.Medium);
                     break;
-                case 1: // Medium
-                    generatedText = Utils.LoremIpsumGenerator.Generate(
-                        Utils.LoremIpsumGenerator.TextLength.Medium);
-                    StatusText.Text = "✅ Generated 3 paragraphs";
+                case 2:
+                    generatedText = Utils.LoremIpsumGenerator.Generate(Utils.LoremIpsumGenerator.TextLength.Long);
                     break;
-                case 2: // Long
-                    generatedText = Utils.LoremIpsumGenerator.Generate(
-                        Utils.LoremIpsumGenerator.TextLength.Long);
-                    StatusText.Text = "✅ Generated 5 paragraphs";
+                case 3:
+                    generatedText = Utils.LoremIpsumGenerator.Generate(Utils.LoremIpsumGenerator.TextLength.VeryLong);
                     break;
-                case 3: // Very Long
-                    generatedText = Utils.LoremIpsumGenerator.Generate(
-                        Utils.LoremIpsumGenerator.TextLength.VeryLong);
-                    StatusText.Text = "✅ Generated 10 paragraphs";
-                    break;
-                case 4: // Custom
-                    if (int.TryParse(CustomCountText.Text, out int customCount) && customCount > 0)
+                case 4:
+                    if (!int.TryParse(CustomCountText.Text, out var customCount) || customCount <= 0)
                     {
-                        generatedText = Utils.LoremIpsumGenerator.Generate(
-                            Utils.LoremIpsumGenerator.TextLength.Custom, 
-                            customCount);
-                        StatusText.Text = $"✅ Generated {customCount} paragraph(s)";
-                    }
-                    else
-                    {
-                        StatusText.Text = "❌ Please enter a valid number of paragraphs";
+                        Notifier.Error("Enter a whole number of paragraphs greater than zero.", "Invalid paragraph count");
+                        CustomCountText.Focus();
                         return;
                     }
+
+                    generatedText = Utils.LoremIpsumGenerator.Generate(Utils.LoremIpsumGenerator.TextLength.Custom, customCount);
+                    break;
+                default:
+                    generatedText = Utils.LoremIpsumGenerator.Generate(Utils.LoremIpsumGenerator.TextLength.Short);
                     break;
             }
+
             OutputText.Text = generatedText;
+            StatusText.Text = Describe(generatedText);
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"❌ Error: {ex.Message}";
+            Notifier.Error(ex.Message);
         }
     }
+
     private void Copy_Click(object sender, RoutedEventArgs e)
     {
-        if (!string.IsNullOrEmpty(OutputText.Text))
-        {
-            Clipboard.SetText(OutputText.Text);
-            StatusText.Text = "✅ Text copied to clipboard";
-        }
-        else
-        {
-            StatusText.Text = "⚠️ No text to copy. Generate some text first.";
-        }
+        Notifier.CopyToClipboard(OutputText.Text, "Text");
     }
+
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
-        OutputText.Text = "";
+        OutputText.Text = string.Empty;
         LengthComboBox.SelectedIndex = 0;
         CustomCountText.Text = "1";
-        StatusText.Text = "Select a length and click Generate";
+        StatusText.Text = DefaultStatus;
+    }
+
+    /// <summary>Summarises the generated text, e.g. "3 paragraphs · 214 words · 1,402 characters".</summary>
+    private static string Describe(string text)
+    {
+        var paragraphs = text.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries).Length;
+        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        return $"{paragraphs} paragraph{(paragraphs == 1 ? "" : "s")} · {words:N0} words · {text.Length:N0} characters";
     }
 }

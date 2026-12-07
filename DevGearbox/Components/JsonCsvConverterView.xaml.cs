@@ -1,12 +1,20 @@
-using System;
 using System.Windows;
 using System.Windows.Controls;
+using DevGearbox.Services;
 using Wpf.Ui.Controls;
 
 namespace DevGearbox.Components;
 
 public partial class JsonCsvConverterView : UserControl
 {
+    private const string SampleJson = """
+        [
+          { "id": 1, "name": "Ada Lovelace", "email": "ada@example.com", "active": true },
+          { "id": 2, "name": "Alan Turing", "email": "alan@example.com", "active": false },
+          { "id": 3, "name": "Grace Hopper", "email": "grace@example.com", "active": true }
+        ]
+        """;
+
     public JsonCsvConverterView()
     {
         InitializeComponent();
@@ -14,7 +22,7 @@ public partial class JsonCsvConverterView : UserControl
 
     private void JsonToCsv_Click(object sender, RoutedEventArgs e)
     {
-        if (!ToolActionHelper.RequireInput(InputText.Text, message => UpdateStatus(message, InfoBarSeverity.Warning), "Please enter JSON data"))
+        if (!ToolActionHelper.RequireInput(InputText.Text, message => ShowStatus(message, InfoBarSeverity.Warning), "Enter JSON data to convert."))
         {
             return;
         }
@@ -22,13 +30,13 @@ public partial class JsonCsvConverterView : UserControl
         ToolActionHelper.SetOutput(
             OutputText,
             () => Utils.JsonCsvConverter.JsonToCsv(InputText.Text),
-            () => UpdateStatus("Successfully converted JSON to CSV", InfoBarSeverity.Success),
-            error => UpdateStatus($"Error: {error}", InfoBarSeverity.Error));
+            () => OnConverted("Converted JSON to CSV."),
+            error => ShowStatus(error, InfoBarSeverity.Error));
     }
 
     private void CsvToJson_Click(object sender, RoutedEventArgs e)
     {
-        if (!ToolActionHelper.RequireInput(InputText.Text, message => UpdateStatus(message, InfoBarSeverity.Warning), "Please enter CSV data"))
+        if (!ToolActionHelper.RequireInput(InputText.Text, message => ShowStatus(message, InfoBarSeverity.Warning), "Enter CSV data to convert."))
         {
             return;
         }
@@ -36,40 +44,51 @@ public partial class JsonCsvConverterView : UserControl
         ToolActionHelper.SetOutput(
             OutputText,
             () => Utils.JsonCsvConverter.CsvToJson(InputText.Text, prettyPrint: true),
-            () => UpdateStatus("Successfully converted CSV to JSON", InfoBarSeverity.Success),
-            error => UpdateStatus($"Error: {error}", InfoBarSeverity.Error));
+            () => OnConverted("Converted CSV to JSON."),
+            error => ShowStatus(error, InfoBarSeverity.Error));
     }
-
 
     private void CopyOutput_Click(object sender, RoutedEventArgs e)
     {
-        if (!string.IsNullOrEmpty(OutputText.Text))
-        {
-            Clipboard.SetText(OutputText.Text);
-            UpdateStatus("Output copied to clipboard", InfoBarSeverity.Success);
-        }
+        Notifier.CopyToClipboard(OutputText.Text, "Output");
+    }
+
+    private void LoadSample_Click(object sender, RoutedEventArgs e)
+    {
+        InputText.Text = SampleJson;
+        OutputText.Text = string.Empty;
+        HideStatus();
     }
 
     private void ClearAll_Click(object sender, RoutedEventArgs e)
     {
-        InputText.Text = "";
-        OutputText.Text = "";
-        UpdateStatus("Ready to convert between JSON and CSV", InfoBarSeverity.Informational);
+        InputText.Text = string.Empty;
+        OutputText.Text = string.Empty;
+        HideStatus();
+        InputText.Focus();
     }
-
 
     private void SwapInputOutput_Click(object sender, RoutedEventArgs e)
     {
-        var temp = InputText.Text;
-        InputText.Text = OutputText.Text;
-        OutputText.Text = temp;
-        UpdateStatus("Swapped input and output", InfoBarSeverity.Informational);
+        (InputText.Text, OutputText.Text) = (OutputText.Text, InputText.Text);
+        HideStatus();
     }
 
-    private void UpdateStatus(string title, InfoBarSeverity severity)
+    private void OnConverted(string message)
+    {
+        HideStatus();
+        Notifier.Success(message, "Converted");
+    }
+
+    private void ShowStatus(string title, InfoBarSeverity severity)
     {
         StatusInfoBar.Title = title;
         StatusInfoBar.Severity = severity;
+        StatusInfoBar.IsOpen = true;
+    }
+
+    private void HideStatus()
+    {
+        StatusInfoBar.IsOpen = false;
     }
 }
-

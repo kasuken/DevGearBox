@@ -1,21 +1,30 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
+using DevGearbox.Services;
+using Wpf.Ui.Controls;
+
 namespace DevGearbox.Components;
+
 public partial class CronParserView : UserControl
 {
+    private const string IdleStatus = "Enter a CRON expression to parse";
+
     public CronParserView()
     {
         InitializeComponent();
     }
+
     private void CronInput_TextChanged(object sender, TextChangedEventArgs e)
     {
         ParseCron();
     }
+
     private void ParseButton_Click(object sender, RoutedEventArgs e)
     {
         ParseCron();
     }
+
     private void ParseCron()
     {
         try
@@ -23,17 +32,18 @@ public partial class CronParserView : UserControl
             if (string.IsNullOrWhiteSpace(CronInput.Text))
             {
                 ClearOutputs();
-                StatusText.Text = "Enter a CRON expression to parse";
+                SetStatus(IdleStatus, SymbolRegular.Info24, "TextFillColorSecondaryBrush");
                 return;
             }
+
             var result = Utils.CronParser.Parse(CronInput.Text);
             if (!string.IsNullOrEmpty(result.Error))
             {
                 ClearOutputs();
-                StatusText.Text = $"❌ {result.Error}";
+                SetStatus(result.Error, SymbolRegular.ErrorCircle24, "SystemFillColorCriticalBrush");
                 return;
             }
-            // Display CRON fields
+
             MinuteText.Text = result.Minute;
             MinuteExplain.Text = Utils.CronParser.ExplainField(result.Minute, "minute");
             HourText.Text = result.Hour;
@@ -44,25 +54,30 @@ public partial class CronParserView : UserControl
             MonthExplain.Text = Utils.CronParser.ExplainField(result.Month, "month");
             DayOfWeekText.Text = result.DayOfWeek;
             DayOfWeekExplain.Text = Utils.CronParser.ExplainField(result.DayOfWeek, "day of week");
-            // Display description
+
             DescriptionText.Text = result.Description;
-            // Display next runs
-            if (result.NextRuns.Count > 0)
-            {
-                NextRunsText.Text = string.Join("\n", result.NextRuns);
-            }
-            else
-            {
-                NextRunsText.Text = "Unable to calculate next runs";
-            }
-            StatusText.Text = "✅ CRON expression parsed successfully";
+
+            NextRunsText.Text = result.NextRuns.Count > 0
+                ? string.Join("\n", result.NextRuns)
+                : "Unable to calculate next runs";
+
+            SetStatus("CRON expression parsed successfully", SymbolRegular.CheckmarkCircle24, "SystemFillColorSuccessBrush");
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"❌ Error: {ex.Message}";
             ClearOutputs();
+            SetStatus($"Error: {ex.Message}", SymbolRegular.ErrorCircle24, "SystemFillColorCriticalBrush");
         }
     }
+
+    private void SetStatus(string message, SymbolRegular symbol, string brushKey)
+    {
+        StatusText.Text = message;
+        StatusIcon.Symbol = symbol;
+        // Resource reference so the status color follows runtime theme changes.
+        StatusIcon.SetResourceReference(IconElement.ForegroundProperty, brushKey);
+    }
+
     private void ClearOutputs()
     {
         MinuteText.Text = "";
@@ -78,24 +93,45 @@ public partial class CronParserView : UserControl
         DescriptionText.Text = "";
         NextRunsText.Text = "";
     }
+
     private void ClearAll_Click(object sender, RoutedEventArgs e)
     {
         CronInput.Text = "";
         ClearOutputs();
-        StatusText.Text = "Enter a CRON expression to parse";
+        SetStatus(IdleStatus, SymbolRegular.Info24, "TextFillColorSecondaryBrush");
+        CronInput.Focus();
     }
+
+    private void CopyExpression_Click(object sender, RoutedEventArgs e)
+    {
+        Notifier.CopyToClipboard(CronInput.Text.Trim(), "CRON expression");
+    }
+
+    private void CopyDescription_Click(object sender, RoutedEventArgs e)
+    {
+        Notifier.CopyToClipboard(DescriptionText.Text, "Description");
+    }
+
+    private void CopyNextRuns_Click(object sender, RoutedEventArgs e)
+    {
+        Notifier.CopyToClipboard(NextRunsText.Text, "Next run times");
+    }
+
     private void UseExample1_Click(object sender, RoutedEventArgs e)
     {
         CronInput.Text = "0 0 * * *";
     }
+
     private void UseExample2_Click(object sender, RoutedEventArgs e)
     {
         CronInput.Text = "*/15 * * * *";
     }
+
     private void UseExample3_Click(object sender, RoutedEventArgs e)
     {
         CronInput.Text = "0 9 * * 1-5";
     }
+
     private void UseExample4_Click(object sender, RoutedEventArgs e)
     {
         CronInput.Text = "30 14 1 * *";

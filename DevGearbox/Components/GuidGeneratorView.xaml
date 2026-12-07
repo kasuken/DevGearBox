@@ -1,48 +1,38 @@
-﻿<UserControl x:Class="DevGearbox.Components.GuidGeneratorView"
+<UserControl x:Class="DevGearbox.Components.GuidGeneratorView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             mc:Ignorable="d" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="800">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="20">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <!-- Header -->
-            <StackPanel Grid.Row="0" Margin="0,0,0,15">
-                <TextBlock Text="GUID Generator" Style="{StaticResource HeaderStyle}"/>
-                <TextBlock Text="Generate GUIDs in all C# formats with one click" 
-                           Foreground="#9CDCFE" FontSize="12"/>
-            </StackPanel>
-
-            <!-- Status Bar -->
-            <Border Grid.Row="1" Background="#2D2D30" BorderBrush="#3E3E42" BorderThickness="1" 
-                    CornerRadius="3" Padding="10,8" Margin="0,0,0,15">
-                <TextBlock Name="StatusText" Text="Ready to generate GUIDs" 
-                           Foreground="#9CDCFE" FontSize="12"/>
+    <ScrollViewer Style="{StaticResource DG.Page}">
+        <StackPanel>
+            <!-- Actions + hero value -->
+            <Border Style="{StaticResource DG.Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="CURRENT GUID"/>
+                    <Border Style="{StaticResource DG.Inset}">
+                        <TextBox Name="HeroGuid" Style="{StaticResource DG.SelectableText}" FontSize="20"
+                                 Text="—" AutomationProperties.Name="Current GUID"/>
+                    </Border>
+                    <WrapPanel Style="{StaticResource DG.Toolbar}" Margin="0,12,0,-8">
+                        <ui:Button Content="Generate new GUID" Appearance="Primary" Icon="{ui:SymbolIcon ArrowSync24}"
+                                   Click="GenerateGuid_Click" Margin="0,0,8,8"/>
+                        <ui:Button Content="Copy" Appearance="Secondary" Icon="{ui:SymbolIcon Copy24}"
+                                   Click="CopyFormatD_Click" Margin="0,0,8,8" ToolTip="Copy the hyphenated GUID"/>
+                        <ui:Button Content="Clear all" Appearance="Secondary" Icon="{ui:SymbolIcon Dismiss24}"
+                                   Click="ClearAll_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
+                </StackPanel>
             </Border>
 
-            <!-- Action Buttons -->
-            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,15">
-                <Button Content="🎲 Generate New GUID" Click="GenerateGuid_Click" 
-                        Padding="20,10" FontSize="14" FontWeight="SemiBold" Margin="0,0,10,0"/>
-                <Button Content="🗑️ Clear All" Click="ClearAll_Click" 
-                        Padding="15,10" Background="#5A5A5A"/>
-            </StackPanel>
+            <!-- All formats -->
+            <Border Style="{StaticResource DG.Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource DG.Text.Title}" Text="Formats"/>
 
-            <!-- GUID Formats Grid -->
-            <StackPanel Grid.Row="3">
-                <!-- Format N -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -51,26 +41,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Format N - 32 digits (no hyphens)" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="FormatN_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyFormatN_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="N"/><Run Text="  ·  32 digits, no hyphens" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="FormatN_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Format N GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyFormatN_Click"
+                                   ToolTip="Copy Format N" AutomationProperties.Name="Copy Format N"/>
                     </Grid>
-                </Border>
-
-                <!-- Format D -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -79,26 +60,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Format D - Hyphens (default)" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="FormatD_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyFormatD_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="D"/><Run Text="  ·  Hyphenated (default)" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="FormatD_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Format D GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyFormatD_Click"
+                                   ToolTip="Copy Format D" AutomationProperties.Name="Copy Format D"/>
                     </Grid>
-                </Border>
-
-                <!-- Format B -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -107,26 +79,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Format B - Braces {guid}" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="FormatB_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyFormatB_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="B"/><Run Text="  ·  Braces {…}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="FormatB_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Format B GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyFormatB_Click"
+                                   ToolTip="Copy Format B" AutomationProperties.Name="Copy Format B"/>
                     </Grid>
-                </Border>
-
-                <!-- Format P -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -135,26 +98,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Format P - Parentheses (guid)" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="FormatP_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyFormatP_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="P"/><Run Text="  ·  Parentheses (…)" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="FormatP_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Format P GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyFormatP_Click"
+                                   ToolTip="Copy Format P" AutomationProperties.Name="Copy Format P"/>
                     </Grid>
-                </Border>
-
-                <!-- Format X -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -163,27 +117,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Format X - Hexadecimal" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="FormatX_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"
-                                 TextWrapping="Wrap"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyFormatX_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="X"/><Run Text="  ·  Hexadecimal struct" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="FormatX_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}" TextWrapping="Wrap"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Format X GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyFormatX_Click"
+                                   ToolTip="Copy Format X" AutomationProperties.Name="Copy Format X"/>
                     </Grid>
-                </Border>
-
-                <!-- Default Format -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -192,26 +136,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Default Format - Same as D" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="DefaultFormat_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyDefault_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="ToString()"/><Run Text="  ·  Same as D" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="DefaultFormat_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Default format GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyDefault_Click"
+                                   ToolTip="Copy Default format" AutomationProperties.Name="Copy Default format"/>
                     </Grid>
-                </Border>
-
-                <!-- Base64 -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -220,26 +155,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Base64 String - URL-safe format" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="Base64_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyBase64_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="BASE64"/><Run Text="  ·  Base64 of the 16 GUID bytes" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="Base64_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Base64 GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyBase64_Click"
+                                   ToolTip="Copy Base64" AutomationProperties.Name="Copy Base64"/>
                     </Grid>
-                </Border>
-
-                <!-- Uppercase N -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0,0,0,12">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -248,26 +174,17 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Uppercase N - 32 digits uppercase" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="UpperN_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyUpperN_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="N · UPPER"/><Run Text="  ·  32 digits, uppercase" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="UpperN_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Uppercase N GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyUpperN_Click"
+                                   ToolTip="Copy Uppercase N" AutomationProperties.Name="Copy Uppercase N"/>
                     </Grid>
-                </Border>
-
-                <!-- Uppercase D -->
-                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" 
-                        CornerRadius="4" Padding="12" Margin="0,0,0,10">
-                    <Grid>
+                    <Grid Margin="0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
@@ -276,30 +193,24 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" 
-                                   Text="Uppercase D - Hyphens uppercase" 
-                                   Foreground="#569CD6" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                        
-                        <TextBox Name="UpperD_Output" Grid.Row="1" Grid.Column="0"
-                                 IsReadOnly="True" FontFamily="Consolas" FontSize="12"
-                                 Background="#1E1E1E" Foreground="#4EC9B0"
-                                 BorderBrush="#3E3E42" Padding="8" Margin="0,0,10,0"/>
-                        
-                        <Button Grid.Row="1" Grid.Column="1" Content="📋 Copy" 
-                                Click="CopyUpperD_Click" Padding="12,8"
-                                Background="#0E639C" VerticalAlignment="Stretch"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource DG.Text.Label}">
+                            <Run Text="D · UPPER"/><Run Text="  ·  Hyphenated, uppercase" Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontWeight="Normal"/>
+                        </TextBlock>
+                        <ui:TextBox Name="UpperD_Output" Grid.Row="1" Grid.Column="0" Style="{StaticResource DG.ValueBox}"
+                                    PlaceholderText="Generate a GUID to see this format"
+                                    AutomationProperties.Name="Uppercase D GUID"/>
+                        <ui:Button Grid.Row="1" Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Copy24}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" Click="CopyUpperD_Click"
+                                   ToolTip="Copy Uppercase D" AutomationProperties.Name="Copy Uppercase D"/>
                     </Grid>
-                </Border>
-            </StackPanel>
-
-            <!-- Footer Info -->
-            <Border Grid.Row="4" Background="#2D2D30" BorderBrush="#3E3E42" 
-                    BorderThickness="1" CornerRadius="3" Padding="10" Margin="0,15,0,0">
-                <TextBlock Foreground="#9CDCFE" FontSize="11" TextWrapping="Wrap"
-                           Text="💡 Tip: Click 'Generate New GUID' to create a new GUID in all formats. Each format has its own copy button for easy use."/>
+                </StackPanel>
             </Border>
-        </Grid>
+
+            <Border Style="{StaticResource DG.Callout}">
+                <TextBlock Style="{StaticResource DG.Text.Body}"
+                           Text="Every format comes from the same Guid.ToString(format) call in .NET. Generate a new value, then use the copy button next to the format you need."/>
+            </Border>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>
 

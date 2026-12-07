@@ -51,6 +51,6 @@ internal static class ToolActionHelper
 
     private static void DefaultErrorHandler(string message)
     {
-        MessageBox.Show(message, "DevGearbox", MessageBoxButton.OK, MessageBoxImage.Error);
+        DevGearbox.Services.Notifier.Error(message);
     }
 }

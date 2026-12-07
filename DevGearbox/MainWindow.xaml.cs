@@ -1,105 +1,166 @@
+using System.ComponentModel;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
-using DevGearbox.Services;
-using Wpf.Ui.Controls;
-using System.Linq;
+using System.Windows.Data;
+using System.Windows.Input;
 using DevGearbox.Models;
+using DevGearbox.Services;
+using Wpf.Ui;
+using Wpf.Ui.Controls;
 
 namespace DevGearbox;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : FluentWindow
 {
-    private List<ToolItem> _allTools;
-    private List<RadioButton> _allNavButtons;
+    private readonly IReadOnlyList<ToolItem> _tools;
+    private readonly ICollectionView _toolsView;
+    private readonly string? _initialToolId = AppSettings.Current.LastToolId;
+    private string _query = string.Empty;
 
     public MainWindow()
     {
         InitializeComponent();
-        _allTools = new List<ToolItem>();
-        _allNavButtons = new List<RadioButton>();
-        LoadTools();
+
+        var snackbar = new SnackbarService();
+        snackbar.SetSnackbarPresenter(SnackbarPresenter);
+        Notifier.Initialize(snackbar, message => StatusText.Text = message);
+
+        _tools = ToolFactory.Instance.GetAllTools();
+        _toolsView = new ListCollectionView(_tools.ToList());
+        _toolsView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ToolItem.Category)));
+        _toolsView.Filter = item => item is ToolItem tool && tool.Matches(_query);
+        NavList.ItemsSource = _toolsView;
+
+        ToolCountText.Text = $"{_tools.Count} tools · v{GetVersion()}";
+        VersionText.Text = $"v{GetVersion()}";
+
+        InputBindings.Add(new KeyBinding(new RelayCommand(FocusSearch), Key.K, ModifierKeys.Control));
+        InputBindings.Add(new KeyBinding(new RelayCommand(FocusSearch), Key.F, ModifierKeys.Control | ModifierKeys.Shift));
+
+        Loaded += OnLoaded;
+        Closing += (_, _) => AppSettings.Current.Save();
     }
 
-    /// <summary>
-    /// Dynamically load all tools from the factory and create navigation
-    /// </summary>
-    private void LoadTools()
+    private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        _allTools = ToolFactory.Instance.GetAllTools().ToList();
+        AppThemeService.Apply(AppSettings.Current.Theme, this);
+        UpdateThemeButton();
 
-        foreach (var tool in _allTools)
+        var initial = _tools.FirstOrDefault(t => t.Id == _initialToolId) ?? _tools.FirstOrDefault();
+        if (initial is null)
         {
-            // Create navigation button
-            var navButton = new RadioButton
-            {
-                Content = tool.Name,
-                Tag = tool.Icon,
-                Style = (Style)FindResource("NavItemStyle"),
-                ToolTip = tool.Description
-            };
-
-            // Handle selection
-            navButton.Checked += (s, e) => NavigateToTool(tool);
-
-            _allNavButtons.Add(navButton);
-            NavigationPanel.Children.Add(navButton);
+            return;
         }
 
-        // Select the first tool by default
-        if (_allNavButtons.Count > 0)
+        _toolsView.MoveCurrentTo(initial);
+        NavList.SelectedItem = initial;
+        NavList.ScrollIntoView(initial);
+    }
+
+    private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (NavList.SelectedItem is ToolItem tool)
         {
-            _allNavButtons[0].IsChecked = true;
+            NavigateToTool(tool);
         }
     }
 
-    /// <summary>
-    /// Navigate to a specific tool
-    /// </summary>
     private void NavigateToTool(ToolItem tool)
     {
-        // Update header
-        ToolIconText.Text = tool.Icon;
+        ToolIcon.Symbol = tool.Symbol;
+        ToolCategoryText.Text = tool.Category;
         ToolNameText.Text = tool.Name;
         ToolDescriptionText.Text = tool.Description;
-
-        // Update content
         ToolContentControl.Content = tool.View;
+        StatusText.Text = $"{tool.Name} — ready";
 
-        // Update status
-        StatusText.Text = $"{tool.Icon} {tool.Name} - Ready";
+        AppSettings.Current.LastToolId = tool.Id;
     }
 
-    /// <summary>
-    /// Search/filter tools
-    /// </summary>
+    private void FocusSearch()
+    {
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+    }
+
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        var searchText = SearchBox.Text.ToLower();
+        _query = SearchBox.Text ?? string.Empty;
+        _toolsView.Refresh();
 
-        if (string.IsNullOrWhiteSpace(searchText))
+        var hasResults = !_toolsView.IsEmpty;
+        EmptySearchState.Visibility = hasResults ? Visibility.Collapsed : Visibility.Visible;
+        SearchShortcutHint.Visibility = string.IsNullOrEmpty(_query) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
         {
-            // Show all tools
-            foreach (var btn in _allNavButtons)
-            {
-                btn.Visibility = Visibility.Visible;
-            }
+            case Key.Enter:
+            case Key.Down:
+                var first = _toolsView.Cast<ToolItem>().FirstOrDefault();
+                if (first is null)
+                {
+                    return;
+                }
+
+                if (e.Key == Key.Enter || NavList.SelectedItem is not ToolItem selected || !_toolsView.Contains(selected))
+                {
+                    NavList.SelectedItem = first;
+                }
+
+                FocusSelectedNavItem();
+                e.Handled = true;
+                break;
+
+            case Key.Escape:
+                SearchBox.Text = string.Empty;
+                e.Handled = true;
+                break;
         }
-        else
+    }
+
+    private void FocusSelectedNavItem()
+    {
+        NavList.UpdateLayout();
+        if (NavList.ItemContainerGenerator.ContainerFromItem(NavList.SelectedItem) is ListBoxItem container)
         {
-            // Filter tools
-            for (int i = 0; i < _allNavButtons.Count; i++)
-            {
-                var tool = _allTools[i];
-                var button = _allNavButtons[i];
-
-                var matches = tool.Name.ToLower().Contains(searchText) ||
-                             tool.Description.ToLower().Contains(searchText);
-
-                button.Visibility = matches ? Visibility.Visible : Visibility.Collapsed;
-            }
+            container.Focus();
         }
+    }
+
+    private void ThemeButton_Click(object sender, RoutedEventArgs e)
+    {
+        AppSettings.Current.Theme = AppThemeService.Next(AppSettings.Current.Theme);
+        AppThemeService.Apply(AppSettings.Current.Theme, this);
+        UpdateThemeButton();
+        AppSettings.Current.Save();
+    }
+
+    private void UpdateThemeButton()
+    {
+        var theme = AppSettings.Current.Theme;
+        ThemeButton.Content = theme.ToString();
+        ThemeButton.Icon = new SymbolIcon(theme switch
+        {
+            AppThemePreference.Light => SymbolRegular.WeatherSunny24,
+            AppThemePreference.Dark => SymbolRegular.WeatherMoon24,
+            _ => SymbolRegular.DarkTheme24
+        });
+    }
+
+    private static string GetVersion()
+    {
+        var version = Assembly.GetExecutingAssembly().GetName().Version;
+        return version is null ? "dev" : $"{version.Major}.{version.Minor}.{version.Build}";
+    }
+
+    private sealed class RelayCommand(Action execute) : ICommand
+    {
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => execute();
     }
 }

@@ -4,120 +4,255 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:models="clr-namespace:DevGearbox.Models"
         mc:Ignorable="d"
-        Title="DevGearbox" 
-        Height="750" Width="1300"
-        MinHeight="600" MinWidth="1000"
+        Title="DevGearbox"
+        Height="820" Width="1360"
+        MinHeight="600" MinWidth="980"
         WindowStartupLocation="CenterScreen"
         ExtendsContentIntoTitleBar="True"
-        WindowBackdropType="Mica">
+        WindowBackdropType="Mica"
+        WindowCornerPreference="Round">
     <Window.Resources>
-        <Style x:Key="NavItemStyle" TargetType="RadioButton">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#B0B0B0"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="16,12"/>
-            <Setter Property="Margin" Value="4,2"/>
-            <Setter Property="FontSize" Value="13"/>
+        <!-- Sidebar navigation item: transparent row, subtle hover, accent pill when selected -->
+        <Style x:Key="NavItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{TemplateBinding Tag}" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
-                                <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" VerticalAlignment="Center" FontWeight="Medium" Foreground="{TemplateBinding Foreground}"/>
-                            </Grid>
-                        </Border>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="Bg" Background="Transparent" CornerRadius="6"
+                                    BorderThickness="1" BorderBrush="Transparent"/>
+                            <Border x:Name="Pill" Width="3" Height="16" CornerRadius="2"
+                                    HorizontalAlignment="Left" Margin="1,0,0,0"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    Visibility="Collapsed"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#2A2A2A"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
                             </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Background" Value="#0078D4"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                                <Setter TargetName="Pill" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource FocusStrokeColorOuterBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <DataTemplate x:Key="NavItemTemplate" DataType="{x:Type models:ToolItem}">
+            <Grid ToolTip="{Binding Description}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <ui:SymbolIcon Symbol="{Binding Symbol}" FontSize="16" Margin="0,0,12,0"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+            </Grid>
+        </DataTemplate>
     </Window.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <ui:TitleBar Grid.Row="0" Title="DevGearbox" />
+
+        <ui:TitleBar Grid.Row="0" Title="DevGearbox" Height="40">
+            <ui:TitleBar.Icon>
+                <ui:SymbolIcon Symbol="Toolbox24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="268"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="#1E1E1E" BorderBrush="#2D2D30" BorderThickness="0,0,1,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0" Margin="16,20,16,16">
-                        <TextBlock Text="🛠️ DevGearbox" FontSize="22" FontWeight="Bold" Foreground="White" Margin="0,0,0,4"/>
-                        <TextBlock Text="15 Developer Tools" FontSize="11" Foreground="#808080"/>
-                    </StackPanel>
-                    <Border Grid.Row="1" Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="4" Margin="12,0,12,16">
-                        <TextBox Name="SearchBox" Background="Transparent" BorderThickness="0" Foreground="White" Padding="10,8" FontSize="12" TextChanged="SearchBox_TextChanged"/>
+
+            <!-- Sidebar (sits on Mica) -->
+            <Grid Grid.Column="0" Margin="12,4,8,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Brand -->
+                <Grid Grid.Row="0" Margin="4,4,4,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="36" Height="36" CornerRadius="8"
+                            Background="{DynamicResource AccentFillColorDefaultBrush}">
+                        <ui:SymbolIcon Symbol="Toolbox24" FontSize="20" Filled="True"
+                                       Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
                     </Border>
-                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Name="NavigationPanel" Margin="8,0,8,16"/>
-                    </ScrollViewer>
-                    <Border Grid.Row="3" Background="#252526" Padding="12,10" Margin="8,0,8,8" CornerRadius="4">
-                        <StackPanel>
-                            <TextBlock Text="🔒 100% Offline" FontSize="11" FontWeight="SemiBold" Foreground="#4EC9B0" Margin="0,0,0,4"/>
-                            <TextBlock Text="No data leaves your machine" FontSize="10" Foreground="#808080"/>
-                        </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="DevGearbox" FontSize="16" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DG.Font.Display}"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock x:Name="ToolCountText" Text="developer toolkit"
+                                   Style="{StaticResource DG.Text.Caption}"
+                                   FontFamily="{StaticResource DG.Font.Mono}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Search -->
+                <Grid Grid.Row="1" Margin="0,0,0,12">
+                    <ui:TextBox x:Name="SearchBox"
+                                PlaceholderText="Search tools"
+                                Icon="{ui:SymbolIcon Search24}"
+                                Padding="10,7,56,7"
+                                TextChanged="SearchBox_TextChanged"
+                                PreviewKeyDown="SearchBox_PreviewKeyDown"
+                                AutomationProperties.Name="Search tools"/>
+                    <Border Style="{StaticResource DG.Kbd}" HorizontalAlignment="Right"
+                            VerticalAlignment="Center" Margin="0,0,34,0" IsHitTestVisible="False"
+                            x:Name="SearchShortcutHint">
+                        <TextBlock Text="Ctrl K" FontSize="10" FontFamily="{StaticResource DG.Font.Mono}"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}"/>
                     </Border>
                 </Grid>
-            </Border>
-            <Border Grid.Column="1" Background="#252526">
+
+                <!-- Tool list -->
+                <ListBox x:Name="NavList" Grid.Row="2" IsSynchronizedWithCurrentItem="False"
+                         Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource NavItemStyle}"
+                         ItemTemplate="{StaticResource NavItemTemplate}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizingWhenGrouping="False"
+                         SelectionChanged="NavList_SelectionChanged"
+                         AutomationProperties.Name="Tools">
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox">
+                            <ScrollViewer Focusable="False" Padding="0">
+                                <ItemsPresenter/>
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </ListBox.Template>
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" Margin="12,14,0,6"
+                                               FontFamily="{StaticResource DG.Font.Mono}"
+                                               FontSize="10.5" FontWeight="SemiBold"
+                                               Typography.Capitals="AllSmallCaps"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                </ListBox>
+
+                <StackPanel x:Name="EmptySearchState" Grid.Row="2" Margin="12,24" Visibility="Collapsed">
+                    <TextBlock Text="No tools match" Style="{StaticResource DG.Text.Body}"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                    <TextBlock Text="Try a different keyword, e.g. 'hex' or 'token'." Style="{StaticResource DG.Text.Caption}" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Footer -->
+                <Grid Grid.Row="3" Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0"
+                                ToolTip="Everything runs locally. No data leaves your machine.">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource SystemFillColorSuccessBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="100% offline" Margin="8,0,0,0" FontSize="11"
+                                   FontFamily="{StaticResource DG.Font.Mono}"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                    <ui:Button x:Name="ThemeButton" Grid.Column="1"
+                               Appearance="Transparent" Padding="8,6"
+                               Click="ThemeButton_Click"
+                               Icon="{ui:SymbolIcon DarkTheme24}"
+                               Content="System"
+                               FontSize="12"
+                               ToolTip="Switch theme (System → Light → Dark)"
+                               AutomationProperties.Name="Switch theme"/>
+                </Grid>
+            </Grid>
+
+            <!-- Content layer -->
+            <Border Grid.Column="1"
+                    Background="{DynamicResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1,1,0,0"
+                    CornerRadius="8,0,0,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Background="#1E1E1E" BorderBrush="#2D2D30" BorderThickness="0,0,0,1" Padding="24,16">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Name="ToolIconText" Text="🛠️" FontSize="28" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                            <StackPanel>
-                                <TextBlock Name="ToolNameText" Text="Select a tool" FontSize="20" FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Name="ToolDescriptionText" Text="Choose a tool from the sidebar" FontSize="12" Foreground="#808080" Margin="0,2,0,0"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                     <ContentControl Grid.Row="1"
-                                     Name="ToolContentControl"
-                                     VerticalAlignment="Stretch"
-                                     HorizontalAlignment="Stretch"
-                                     VerticalContentAlignment="Stretch"
-                                     HorizontalContentAlignment="Stretch"/>
-                 </Grid>
-             </Border>
-         </Grid>
 
-        <Border Grid.Row="2" Background="#007ACC" Padding="16,6">
+                    <!-- Tool header -->
+                    <Grid Grid.Row="0" Margin="28,24,28,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="44" Height="44" CornerRadius="10" VerticalAlignment="Top"
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                            <ui:SymbolIcon x:Name="ToolIcon" Symbol="Toolbox24" FontSize="22"
+                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="ToolCategoryText" Text="" FontSize="11"
+                                       FontFamily="{StaticResource DG.Font.Mono}"
+                                       Typography.Capitals="AllSmallCaps"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                            <TextBlock x:Name="ToolNameText" Text="Select a tool" Style="{StaticResource DG.Text.Display}"/>
+                            <TextBlock x:Name="ToolDescriptionText" Text="" Style="{StaticResource DG.Text.Body}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <ContentControl x:Name="ToolContentControl" Grid.Row="1"
+                                    Focusable="False"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Stretch"/>
+
+                    <ui:SnackbarPresenter x:Name="SnackbarPresenter" Grid.Row="1"
+                                          VerticalAlignment="Bottom" Margin="24,0,24,16"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="{DynamicResource LayerFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"
+                Padding="16,5">
             <Grid>
-                <TextBlock Name="StatusText" Text="Ready" Foreground="White" FontSize="11" VerticalAlignment="Center"/>
-                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                    <TextBlock Text="v1.3.0" Foreground="White" FontSize="10" Margin="0,0,12,0" Opacity="0.8"/>
-                    <TextBlock Text="DevGearbox © 2025" Foreground="White" FontSize="10" Opacity="0.8"/>
-                </StackPanel>
+                <TextBlock x:Name="StatusText" Text="Ready" FontSize="11" VerticalAlignment="Center"
+                           FontFamily="{StaticResource DG.Font.Mono}" TextTrimming="CharacterEllipsis"
+                           Margin="0,0,200,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                <TextBlock x:Name="VersionText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           FontSize="11" FontFamily="{StaticResource DG.Font.Mono}"
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"/>
             </Grid>
         </Border>
     </Grid>

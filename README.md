@@ -1,18 +1,23 @@
-﻿# 🛠️ DevGearbox
+# 🛠️ DevGearbox
 
-<p align="center"> <img src="https://img.shields.io/badge/Platform-Windows-blue" alt="Platform: Windows" /> <img src="https://img.shields.io/badge/Built%20With-WPF-lightgrey" alt="Built With: Windows Forms" /> <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT" /> <img src="https://img.shields.io/badge/Status-Beta-green" alt="Status: Alpha" /> <img src="https://img.shields.io/badge/Offline-Yes-success" alt="Offline: Yes" /> <img src="https://img.shields.io/badge/Contributions-Welcome-brightgreen" alt="Contributions Welcome" /> </p>
+<p align="center"> <img src="https://img.shields.io/badge/Platform-Windows-blue" alt="Platform: Windows" /> <img src="https://img.shields.io/badge/Built%20With-WPF-lightgrey" alt="Built With: WPF" /> <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT" /> <img src="https://img.shields.io/badge/Status-Beta-green" alt="Status: Beta" /> <img src="https://img.shields.io/badge/Offline-Yes-success" alt="Offline: Yes" /> <img src="https://img.shields.io/badge/Contributions-Welcome-brightgreen" alt="Contributions Welcome" /> </p>
 
 **Your personal offline Swiss Army knife for developers**
 
 All offline. No data leaves your machine.
 
 <p align="center">
-<img width="2496" height="1613" alt="image" src="https://github.com/user-attachments/assets/ad9709dd-cfc4-449e-a5f8-510254fe3248" />
+  <img src="docs/screenshots/json-formatter-light.png" alt="DevGearbox JSON formatter in light theme" width="900" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/jwt-debugger-dark.png" alt="DevGearbox JWT debugger in dark theme" width="445" />
+  <img src="docs/screenshots/hash-generator-dark.png" alt="DevGearbox hash generator in dark theme" width="445" />
 </p>
 
 ## ✨ Features
 
-- �🧹 Format JSON, XML, and other data types
+- 🧹 Format JSON, XML, and other data types
 - 📊 Convert between JSON and CSV formats bidirectionally
 - 🔢 Convert numbers between Binary, Octal, Decimal, and Hexadecimal with real-time updates
 - ⏲️ Parse and understand CRON expressions with detailed breakdown
@@ -51,7 +56,6 @@ Scan and clean temporary files and caches from your Windows machine:
   - **Multi-select** - Choose specific items to clean
   - **Select All/Deselect All** - Quick selection controls
   - **Real-time status** - Shows which files can be safely deleted
-  - **Enhanced UI** - Larger, more visible summary with improved contrast and styling
 - **Smart Deletion:**
   - Only deletes files not in use or locked
   - Confirmation dialog before cleanup
@@ -60,7 +64,7 @@ Scan and clean temporary files and caches from your Windows machine:
   - **Prominent statistics** - Large, easy-to-read total files and size display
   - Selected items counter with file size
   - Progress indicators during scan and cleanup
-  - Dark-themed summary bar for better visibility
+  - Theme-aware summary bar
 - **Safe & Secure:**
   - No system files touched
   - Only temporary and cache files
@@ -341,8 +345,10 @@ The File Encoding Detector uses three detection strategies:
 - **Platform**: Windows WPF (.NET 10.0)
 - **Language**: C#
 - **Dependencies**:
+  - WPF-UI 4 (Fluent controls and theming)
   - Newtonsoft.Json (for JSON parsing)
   - System.IdentityModel.Tokens.Jwt (for JWT decoding)
+  - Bogus (for Lorem Ipsum generation)
 
 ## 🚀 Getting Started
 
@@ -354,6 +360,7 @@ The File Encoding Detector uses three detection strategies:
 ```bash
 dotnet restore
 dotnet build
+dotnet test
 ```
 
 ### Running
@@ -366,32 +373,28 @@ Or simply run the executable from:
 DevGearbox\bin\Debug\net10.0-windows\DevGearbox.exe
 ```
 
-## 📝 Usage Examples
+## 📝 Usage
 
-### JSON Formatting
-1. Go to the "🧹 Formatters" tab
-2. Paste your JSON in the input box
-3. Click "Format (Pretty)" for formatted output or "Minify" for compact output
+1. Launch DevGearbox – tools are grouped by category in the sidebar
+2. Press **Ctrl+K** and type to find a tool (e.g. `jwt`, `hash`, `cron`), then **Enter**
+3. Paste your input, run the action, and copy the result – a toast confirms each copy
 
-### JWT Analysis
-1. Go to the "🔍 JWT Analyzer" tab
-2. Paste your JWT token
-3. Click "Analyze JWT"
-4. View the decoded header, payload, and token information
+### ⌨️ Keyboard shortcuts
 
-### Text Transformations
-1. Go to the "✂️ Text Tools" tab
-2. Enter your text
-3. Click any transformation button to see the result instantly
+| Shortcut | Action |
+|---|---|
+| `Ctrl+K` / `Ctrl+Shift+F` | Focus tool search |
+| `Enter` / `↓` (in search) | Open the first matching tool |
+| `Esc` (in search) | Clear the search |
 
 ## 🎨 UI/UX
 
-- Modern dark theme (VS Code inspired)
-- Clean, intuitive interface
-- Tab-based navigation
-- Monospace font (Consolas) for code/data display
-- Responsive layout
-
+- Windows 11 Fluent design (WPF-UI) with Mica backdrop
+- **Light, Dark and System themes** – switch from the sidebar footer
+- Categorized sidebar with Fluent icons and instant search
+- Consistent design system: shared typography, spacing and monospace code boxes (Cascadia Mono / Consolas)
+- Non-blocking toast notifications
+- Remembers your last tool and theme
 ## 📄 License
 
 This project is open source and available for personal and commercial use.

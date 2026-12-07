@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using DevGearbox.Services;
 using DevGearbox.Utils;
 
 namespace DevGearbox.Components;
@@ -33,8 +34,8 @@ public partial class WindowsCleanerView : UserControl
             DeselectAllButton.IsEnabled = false;
             ProgressBar.Visibility = Visibility.Visible;
             ProgressBar.IsIndeterminate = true;
-            StatusText.Text = "Scanning for temporary files and caches...";
-            EmptyStateText.Visibility = Visibility.Collapsed;
+            SetStatus("Scanning for temporary files and caches…", StatusKind.Neutral);
+            EmptyStatePanel.Visibility = Visibility.Collapsed;
 
             // Clear previous results
             _items.Clear();
@@ -74,11 +75,11 @@ public partial class WindowsCleanerView : UserControl
             {
                 var errorSummary = $"Found {result.TotalFiles} items ({WindowsCleaner.FormatBytes(result.TotalSize)}). " +
                                  $"{result.Errors.Count} location(s) could not be scanned (may require admin).";
-                StatusText.Text = errorSummary;
+                SetStatus(errorSummary, StatusKind.Warning);
             }
             else
             {
-                StatusText.Text = $"Scan complete: Found {result.TotalFiles} items ({WindowsCleaner.FormatBytes(result.TotalSize)})";
+                SetStatus($"Scan complete: found {result.TotalFiles} items ({WindowsCleaner.FormatBytes(result.TotalSize)}).", StatusKind.Success);
             }
 
             // Enable buttons
@@ -90,14 +91,15 @@ public partial class WindowsCleanerView : UserControl
             if (!_items.Any())
             {
                 EmptyStateText.Text = "No temporary files found. Your system is clean!";
-                EmptyStateText.Visibility = Visibility.Visible;
+                EmptyStatePanel.Visibility = Visibility.Visible;
             }
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"Error during scan: {ex.Message}";
-            MessageBox.Show($"Error scanning for cleanup items:\n\n{ex.Message}", "Scan Error", 
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            SetStatus($"Error during scan: {ex.Message}", StatusKind.Error);
+            EmptyStateText.Text = "The scan could not be completed. Try again.";
+            EmptyStatePanel.Visibility = Visibility.Visible;
+            Notifier.Error($"Error scanning for cleanup items: {ex.Message}", "Scan failed");
         }
         finally
         {
@@ -113,8 +115,7 @@ public partial class WindowsCleanerView : UserControl
         
         if (!selectedItems.Any())
         {
-            MessageBox.Show("Please select items to clean.", "No Selection", 
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            Notifier.Info("Select one or more items to clean.", "No selection");
             return;
         }
 
@@ -138,7 +139,7 @@ public partial class WindowsCleanerView : UserControl
             DeselectAllButton.IsEnabled = false;
             ProgressBar.Visibility = Visibility.Visible;
             ProgressBar.IsIndeterminate = true;
-            StatusText.Text = "Cleaning up selected items...";
+            SetStatus("Cleaning up selected items…", StatusKind.Neutral);
 
             // Convert view models back to cleanup items
             var itemsToDelete = selectedItems.Select(vm => new WindowsCleaner.CleanupItem
@@ -169,28 +170,30 @@ public partial class WindowsCleanerView : UserControl
             SelectedText.Text = "0 items (0 B)";
 
             // Show summary
-            var summary = $"Cleanup complete: Deleted {result.DeletedFiles} items ({WindowsCleaner.FormatBytes(result.DeletedSize)})";
+            var summary = $"Cleanup complete: deleted {result.DeletedFiles} items ({WindowsCleaner.FormatBytes(result.DeletedSize)}).";
             if (result.Errors.Any())
             {
-                summary += $"\n{result.Errors.Count} item(s) could not be deleted (in use or locked).";
+                summary += $" {result.Errors.Count} item(s) could not be deleted (in use or locked).";
+                SetStatus(summary, StatusKind.Warning);
+                Notifier.Info(summary, "Cleanup finished with warnings");
             }
-            StatusText.Text = summary;
-
-            MessageBox.Show(summary, "Cleanup Complete", 
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            else
+            {
+                SetStatus(summary, StatusKind.Success);
+                Notifier.Success(summary, "Cleanup complete");
+            }
 
             // Show empty state if no items remain
             if (!_items.Any())
             {
                 EmptyStateText.Text = "All items cleaned! Your system is now cleaner.";
-                EmptyStateText.Visibility = Visibility.Visible;
+                EmptyStatePanel.Visibility = Visibility.Visible;
             }
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"Error during cleanup: {ex.Message}";
-            MessageBox.Show($"Error during cleanup:\n\n{ex.Message}", "Cleanup Error", 
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            SetStatus($"Error during cleanup: {ex.Message}", StatusKind.Error);
+            Notifier.Error($"Error during cleanup: {ex.Message}", "Cleanup failed");
         }
         finally
         {
@@ -200,6 +203,31 @@ public partial class WindowsCleanerView : UserControl
             ProgressBar.IsIndeterminate = false;
             ProgressBar.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private enum StatusKind
+    {
+        Neutral,
+        Success,
+        Warning,
+        Error
+    }
+
+    /// <summary>
+    /// Updates the status line. Colors come from theme resources (via SetResourceReference)
+    /// so they follow Light/Dark theme switches; the message text itself carries the meaning.
+    /// </summary>
+    private void SetStatus(string message, StatusKind kind)
+    {
+        StatusText.Text = message;
+        var brushKey = kind switch
+        {
+            StatusKind.Success => "SystemFillColorSuccessBrush",
+            StatusKind.Warning => "SystemFillColorCautionBrush",
+            StatusKind.Error => "SystemFillColorCriticalBrush",
+            _ => "TextFillColorSecondaryBrush"
+        };
+        StatusText.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
     }
 
     private void SelectAllButton_Click(object sender, RoutedEventArgs e)

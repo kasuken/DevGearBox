@@ -1,5 +1,32 @@
-﻿﻿# Changelog
+# Changelog
 
+## [2.0.0] - 2026-12-07
+
+### ✨ Revamped UI
+
+- **New app shell** in the style of Windows 11 Settings: Mica window, categorized sidebar (Encoding & Security, Format & Convert, Text & Parsing, Generators, System) with Fluent icons
+- **Instant tool search** – press `Ctrl+K` (or `Ctrl+Shift+F`), type, then `Enter`/`↓` to open the first match, `Esc` to clear
+- **Light, Dark and System themes** – cycle with the theme button in the sidebar footer; follows Windows when set to System
+- **Consistent brand accent** (blue) regardless of the Windows accent color
+- **Design system** (`Styles/DesignSystem.xaml`) with shared typography, spacing, panels and code boxes; every tool restyled to use theme-aware brushes (no hardcoded colors)
+- **Toast notifications** for copy/success/error feedback instead of modal dialogs
+- **Remembers** the last opened tool and the theme between sessions (`%LOCALAPPDATA%\DevGearbox\settings.json`)
+- Tools are created lazily on first open for faster startup
+
+### 🔧 Updated
+
+- WPF-UI 3.0.5 → 4.3.0
+- Newtonsoft.Json 13.0.4, System.IdentityModel.Tokens.Jwt 8.25.0
+- Test packages: Microsoft.NET.Test.Sdk 18.12.0, xunit.runner.visualstudio 4.0.2, coverlet.collector 10.1.1
+- GitHub Actions: checkout v5, setup-dotnet v5, action-gh-release v2; new CI workflow builds and tests on every push/PR
+
+### 🐛 Fixed
+
+- Nullable warning in `UrlParser`
+- URL Parser: "No query parameters" message disappeared after the first parse
+- Color Converter: typing a HEX value now updates the sliders
+- RegEx Tester: 1-second match timeout so catastrophic patterns can't freeze the UI
+- Text Tools: invalid icon and "snake_case" label rendering
 ## [1.3.0] - 2026-01-12
 
 ### ✨ Enhanced

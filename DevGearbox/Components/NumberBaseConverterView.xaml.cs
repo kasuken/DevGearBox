@@ -1,7 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using Wpf.Ui.Controls;
+using DevGearbox.Services;
 
 namespace DevGearbox.Components;
 
@@ -91,11 +91,11 @@ public partial class NumberBaseConverterView : UserControl
             }
 
             conversion();
-            UpdateStatus(successMessage, InfoBarSeverity.Success);
+            UpdateStatus(successMessage, "DG.Text.Success");
         }
         catch (Exception ex)
         {
-            UpdateStatus($"Error: {ex.Message}", InfoBarSeverity.Error);
+            UpdateStatus($"Error: {ex.Message}", "DG.Text.Error");
         }
         finally
         {
@@ -103,15 +103,33 @@ public partial class NumberBaseConverterView : UserControl
         }
     }
 
-    private void ResetStatus()
+    private void CopyValue_Click(object sender, RoutedEventArgs e)
     {
-        UpdateStatus("Ready to convert numbers between bases", InfoBarSeverity.Informational);
+        var (value, what) = ((sender as FrameworkElement)?.Tag as string) switch
+        {
+            "Binary" => (BinaryInput.Text, "Binary value"),
+            "Octal" => (OctalInput.Text, "Octal value"),
+            "Decimal" => (DecimalInput.Text, "Decimal value"),
+            "Hex" => (HexInput.Text, "Hex value"),
+            _ => (string.Empty, "Value")
+        };
+
+        Notifier.CopyToClipboard(value, what);
     }
 
-    private void UpdateStatus(string title, InfoBarSeverity severity)
+    private void ResetStatus()
     {
-        StatusInfoBar.Title = title;
-        StatusInfoBar.Severity = severity;
+        UpdateStatus("Type a number in any field; the others update as you type.", "DG.Text.Body");
+    }
+
+    /// <summary>
+    /// Shows inline status text. The style is applied as a resource reference so its
+    /// theme brushes follow Light/Dark switches; the text itself states success or error.
+    /// </summary>
+    private void UpdateStatus(string message, string styleKey)
+    {
+        StatusText.Text = message;
+        StatusText.SetResourceReference(StyleProperty, styleKey);
     }
 }
 

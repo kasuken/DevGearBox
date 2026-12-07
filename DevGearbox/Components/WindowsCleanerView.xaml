@@ -3,121 +3,134 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              mc:Ignorable="d"
-             d:DesignHeight="600" d:DesignWidth="800">
-    <Grid Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+             d:DesignHeight="700" d:DesignWidth="900">
+    <ScrollViewer Style="{StaticResource DG.Page}">
+        <StackPanel>
 
-        <!-- Header -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="Windows Cleaner" FontSize="24" FontWeight="Bold" Margin="0,0,0,5"/>
-            <TextBlock Text="Scan and clean temporary files and unnecessary resources from your Windows machine" 
-                       Foreground="Gray" TextWrapping="Wrap"/>
+            <!-- Scan options + actions -->
+            <Border Style="{StaticResource DG.Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource DG.Text.Label}" Text="Scan locations"/>
+                    <TextBlock Style="{StaticResource DG.Text.Caption}" Margin="0,0,0,8"
+                               Text="Choose what to scan. Some system locations, such as Prefetch, require running as administrator."/>
+                    <WrapPanel>
+                        <CheckBox x:Name="IncludeWindowsTempCheckBox" Content="Temp folders" IsChecked="True" Margin="0,0,24,4"/>
+                        <CheckBox x:Name="IncludePrefetchCheckBox" Content="Prefetch files" IsChecked="True" Margin="0,0,24,4"/>
+                        <CheckBox x:Name="IncludeRecycleBinCheckBox" Content="Recycle Bin" IsChecked="False" Margin="0,0,24,4"/>
+                        <CheckBox x:Name="IncludeBrowserCachesCheckBox" Content="Browser caches" IsChecked="False" Margin="0,0,24,4"/>
+                    </WrapPanel>
+
+                    <WrapPanel Style="{StaticResource DG.Toolbar}" Margin="0,16,0,0">
+                        <ui:Button x:Name="ScanButton" Content="Scan" Appearance="Primary"
+                                   Icon="{ui:SymbolIcon Search24}"
+                                   Click="ScanButton_Click" Margin="0,0,8,8"/>
+                        <ui:Button x:Name="CleanButton" Content="Clean selected" Appearance="Danger"
+                                   Icon="{ui:SymbolIcon Broom24}"
+                                   Click="CleanButton_Click" IsEnabled="False" Margin="0,0,8,8"/>
+                        <ui:Button x:Name="SelectAllButton" Content="Select all" Appearance="Secondary"
+                                   Icon="{ui:SymbolIcon SelectAllOn24}"
+                                   Click="SelectAllButton_Click" IsEnabled="False" Margin="0,0,8,8"/>
+                        <ui:Button x:Name="DeselectAllButton" Content="Deselect all" Appearance="Secondary"
+                                   Icon="{ui:SymbolIcon SelectAllOff24}"
+                                   Click="DeselectAllButton_Click" IsEnabled="False" Margin="0,0,8,8"/>
+                    </WrapPanel>
+
+                    <TextBlock x:Name="StatusText" Style="{StaticResource DG.Text.Body}" Text="Ready to scan."/>
+                    <ProgressBar x:Name="ProgressBar"
+                                 Height="4"
+                                 Margin="0,8,0,0"
+                                 IsIndeterminate="False"
+                                 Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Summary -->
+            <Border Style="{StaticResource DG.Panel}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource DG.Tile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource DG.Text.Label}" Text="Total files"/>
+                            <TextBlock x:Name="TotalFilesText" Style="{StaticResource DG.Text.Mono}" Text="0"
+                                       FontSize="22" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource DG.Tile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource DG.Text.Label}" Text="Total size"/>
+                            <TextBlock x:Name="TotalSizeText" Style="{StaticResource DG.Text.Mono}" Text="0 B"
+                                       FontSize="22" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="4" Style="{StaticResource DG.Tile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource DG.Text.Label}" Text="Selected"/>
+                            <TextBlock x:Name="SelectedText" Style="{StaticResource DG.Text.Accent}" Text="0 items (0 B)"
+                                       FontSize="22"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Results -->
+            <Border Style="{StaticResource DG.Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource DG.Text.Title}" Text="Results"/>
+                    <TextBlock Style="{StaticResource DG.Text.Caption}" Margin="0,0,0,8"
+                               Text="Click rows to select them for cleanup. Click a column header to sort."/>
+                    <Border Style="{StaticResource DG.Inset}" Padding="0">
+                        <Grid Height="420">
+                            <ListView x:Name="ResultsListView"
+                                      SelectionMode="Multiple"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      AutomationProperties.Name="Cleanup results"
+                                      SelectionChanged="ResultsListView_SelectionChanged">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Width="130" DisplayMemberBinding="{Binding Category}">
+                                            <GridViewColumnHeader Content="Category" Click="GridViewColumnHeader_Click" Tag="Category"/>
+                                        </GridViewColumn>
+                                        <GridViewColumn Width="360" DisplayMemberBinding="{Binding Path}">
+                                            <GridViewColumnHeader Content="Path" Click="GridViewColumnHeader_Click" Tag="Path"/>
+                                        </GridViewColumn>
+                                        <GridViewColumn Width="100" DisplayMemberBinding="{Binding SizeFormatted}">
+                                            <GridViewColumnHeader Content="Size" Click="GridViewColumnHeader_Click" Tag="Size"/>
+                                        </GridViewColumn>
+                                        <GridViewColumn Width="160" DisplayMemberBinding="{Binding StatusText}">
+                                            <GridViewColumnHeader Content="Status" Click="GridViewColumnHeader_Click" Tag="StatusText"/>
+                                        </GridViewColumn>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+
+                            <!-- Empty state -->
+                            <StackPanel x:Name="EmptyStatePanel"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        IsHitTestVisible="False">
+                                <ui:SymbolIcon Symbol="Broom24" FontSize="32" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="EmptyStateText"
+                                           Style="{StaticResource DG.Text.Body}"
+                                           TextAlignment="Center"
+                                           Text="Click Scan to find temporary files and caches."/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
         </StackPanel>
-
-        <!-- Action Buttons -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
-            <Button x:Name="ScanButton" Content="🔍 Scan for Cleanup" 
-                    Padding="15,8" FontSize="14" FontWeight="SemiBold"
-                    Click="ScanButton_Click" Margin="0,0,10,0"/>
-            <Button x:Name="CleanButton" Content="🧹 Clean Selected" 
-                    Padding="15,8" FontSize="14" FontWeight="SemiBold"
-                    Click="CleanButton_Click" IsEnabled="False" Margin="0,0,10,0"/>
-            <Button x:Name="SelectAllButton" Content="Select All" 
-                    Padding="10,8" FontSize="12"
-                    Click="SelectAllButton_Click" IsEnabled="False" Margin="0,0,10,0"/>
-            <Button x:Name="DeselectAllButton" Content="Deselect All" 
-                    Padding="10,8" FontSize="12"
-                    Click="DeselectAllButton_Click" IsEnabled="False" Margin="0,0,15,0"/>
-            
-            <!-- Settings Expander -->
-            <Expander Header="⚙️ Settings" VerticalAlignment="Center">
-                <StackPanel Margin="10,5,10,10">
-                    <CheckBox x:Name="IncludeWindowsTempCheckBox" Content="Windows Temp Folders" IsChecked="True" Margin="0,5,0,0"/>
-                    <CheckBox x:Name="IncludePrefetchCheckBox" Content="Prefetch Files" IsChecked="True" Margin="0,5,0,0"/>
-                    <CheckBox x:Name="IncludeRecycleBinCheckBox" Content="Recycle Bin" IsChecked="False" Margin="0,5,0,0"/>
-                    <CheckBox x:Name="IncludeBrowserCachesCheckBox" Content="Browser Caches" IsChecked="False" Margin="0,5,0,0"/>
-                </StackPanel>
-            </Expander>
-        </StackPanel>
-
-        <!-- Results List -->
-        <Border Grid.Row="2" BorderBrush="LightGray" BorderThickness="1" CornerRadius="4" Margin="0,0,0,15">
-            <Grid>
-                <ListView x:Name="ResultsListView" 
-                          SelectionMode="Multiple"
-                          SelectionChanged="ResultsListView_SelectionChanged">
-                    <ListView.View>
-                        <GridView>
-                            <GridViewColumn Width="120" DisplayMemberBinding="{Binding Category}">
-                                <GridViewColumnHeader Content="Category" Click="GridViewColumnHeader_Click" Tag="Category"/>
-                            </GridViewColumn>
-                            <GridViewColumn Width="350" DisplayMemberBinding="{Binding Path}">
-                                <GridViewColumnHeader Content="Path" Click="GridViewColumnHeader_Click" Tag="Path"/>
-                            </GridViewColumn>
-                            <GridViewColumn Width="100" DisplayMemberBinding="{Binding SizeFormatted}">
-                                <GridViewColumnHeader Content="Size" Click="GridViewColumnHeader_Click" Tag="Size"/>
-                            </GridViewColumn>
-                            <GridViewColumn Width="150" DisplayMemberBinding="{Binding StatusText}">
-                                <GridViewColumnHeader Content="Status" Click="GridViewColumnHeader_Click" Tag="StatusText"/>
-                            </GridViewColumn>
-                        </GridView>
-                    </ListView.View>
-                </ListView>
-                
-                <!-- Empty State -->
-                <TextBlock x:Name="EmptyStateText" 
-                           Text="Click 'Scan for Cleanup' to find temporary files and caches"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Foreground="Gray" FontSize="14"
-                           Visibility="Visible"/>
-            </Grid>
-        </Border>
-
-        <!-- Summary -->
-        <Border Grid.Row="3" Background="#2D2D30" Padding="20" CornerRadius="4" Margin="0,0,0,15">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Total Files" FontSize="14" Foreground="#A0A0A0" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="TotalFilesText" Text="0" FontSize="24" FontWeight="Bold" Foreground="White" Margin="0,5,0,0"/>
-                </StackPanel>
-                
-                <StackPanel Grid.Column="1">
-                    <TextBlock Text="Total Size" FontSize="14" Foreground="#A0A0A0" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="TotalSizeText" Text="0 B" FontSize="24" FontWeight="Bold" Foreground="White" Margin="0,5,0,0"/>
-                </StackPanel>
-                
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="Selected" FontSize="14" Foreground="#A0A0A0" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="SelectedText" Text="0 items (0 B)" FontSize="24" FontWeight="Bold" Foreground="#4CAF50" Margin="0,5,0,0"/>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <!-- Status -->
-        <StackPanel Grid.Row="4">
-            <TextBlock x:Name="StatusText" 
-                       FontSize="12" 
-                       Foreground="Gray"
-                       TextWrapping="Wrap"
-                       Text="Ready to scan"/>
-            <ProgressBar x:Name="ProgressBar" 
-                         Height="4" 
-                         Margin="0,5,0,0"
-                         IsIndeterminate="False"
-                         Visibility="Collapsed"/>
-        </StackPanel>
-    </Grid>
+    </ScrollViewer>
 </UserControl>

@@ -1,0 +1,191 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!--
+        DevGearbox design system.
+        All colors resolve through WPF-UI theme brushes (DynamicResource) so every view
+        works in both Light and Dark themes. Never hardcode hex colors in views.
+    -->
+
+    <!-- Typography -->
+    <FontFamily x:Key="DG.Font.Mono">Cascadia Mono, Cascadia Code, Consolas, Courier New</FontFamily>
+    <FontFamily x:Key="DG.Font.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+
+    <!-- Spacing -->
+    <Thickness x:Key="DG.Page.Padding">28,20,28,28</Thickness>
+    <Thickness x:Key="DG.Panel.Padding">20</Thickness>
+    <Thickness x:Key="DG.Stack.Gap">0,0,0,16</Thickness>
+    <CornerRadius x:Key="DG.Radius">8</CornerRadius>
+    <CornerRadius x:Key="DG.Radius.Small">4</CornerRadius>
+
+    <!-- Text styles -->
+    <Style x:Key="DG.Text.Display" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DG.Font.Display}"/>
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+    </Style>
+
+    <Style x:Key="DG.Text.Title" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <!-- Back-compat alias -->
+    <Style x:Key="HeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource DG.Text.Title}"/>
+
+    <!-- Small uppercase field label in mono for a technical look -->
+    <Style x:Key="DG.Text.Label" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DG.Font.Mono}"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+
+    <Style x:Key="DG.Text.Body" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="DG.Text.Caption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="DG.Text.Mono" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DG.Font.Mono}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="DG.Text.Accent" TargetType="TextBlock" BasedOn="{StaticResource DG.Text.Mono}">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <Style x:Key="DG.Text.Success" TargetType="TextBlock" BasedOn="{StaticResource DG.Text.Body}">
+        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}"/>
+    </Style>
+
+    <Style x:Key="DG.Text.Error" TargetType="TextBlock" BasedOn="{StaticResource DG.Text.Body}">
+        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}"/>
+    </Style>
+
+    <!-- Surfaces -->
+
+    <!-- Outer page scroller hosting a tool -->
+    <Style x:Key="DG.Page" TargetType="ScrollViewer">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Padding" Value="{StaticResource DG.Page.Padding}"/>
+    </Style>
+
+    <!-- Primary content panel -->
+    <Style x:Key="DG.Panel" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource DG.Radius}"/>
+        <Setter Property="Padding" Value="{StaticResource DG.Panel.Padding}"/>
+        <Setter Property="Margin" Value="{StaticResource DG.Stack.Gap}"/>
+    </Style>
+
+    <!-- Recessed area for code/results inside a panel -->
+    <Style x:Key="DG.Inset" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource ControlFillColorInputActiveBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource DG.Radius.Small}"/>
+        <Setter Property="Padding" Value="12,10"/>
+    </Style>
+
+    <!-- Subtle stat / key-value tile -->
+    <Style x:Key="DG.Tile" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource DG.Radius}"/>
+        <Setter Property="Padding" Value="14,12"/>
+    </Style>
+
+    <!-- Accent left-rule callout for tips / hints -->
+    <Style x:Key="DG.Callout" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="3,0,0,0"/>
+        <Setter Property="CornerRadius" Value="{StaticResource DG.Radius.Small}"/>
+        <Setter Property="Padding" Value="14,10"/>
+    </Style>
+
+    <Style x:Key="DG.Divider" TargetType="Border">
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+        <Setter Property="Margin" Value="0,16"/>
+    </Style>
+
+    <!-- Inputs -->
+
+    <!-- Multiline code editor -->
+    <Style x:Key="DG.CodeBox" TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
+        <Setter Property="FontFamily" Value="{StaticResource DG.Font.Mono}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="AcceptsTab" Value="True"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="MinHeight" Value="140"/>
+        <Setter Property="ClearButtonEnabled" Value="False"/>
+    </Style>
+
+    <!-- Read-only single-line value -->
+    <Style x:Key="DG.ValueBox" TargetType="ui:TextBox" BasedOn="{StaticResource {x:Type ui:TextBox}}">
+        <Setter Property="FontFamily" Value="{StaticResource DG.Font.Mono}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="ClearButtonEnabled" Value="False"/>
+    </Style>
+
+    <!-- Plain read-only, selectable text -->
+    <Style x:Key="DG.SelectableText" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource DG.Font.Mono}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+    </Style>
+
+    <!-- Horizontal button row -->
+    <Style x:Key="DG.Toolbar" TargetType="WrapPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Margin" Value="0,12"/>
+    </Style>
+
+    <!-- Keyboard key chip, e.g. Ctrl+K -->
+    <Style x:Key="DG.Kbd" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="6,1"/>
+    </Style>
+
+    <!-- Cards anchor to the top when hosted in scroll viewers -->
+    <Style TargetType="ui:Card" BasedOn="{StaticResource {x:Type ui:Card}}">
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="{StaticResource DG.Panel.Padding}"/>
+    </Style>
+</ResourceDictionary>

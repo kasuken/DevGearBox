@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using DevGearbox.Services;
 
 namespace DevGearbox.Components;
 
@@ -12,6 +13,10 @@ public partial class ColorConverterView : UserControl
 {
     private Color _currentColor = Colors.Black;
 
+    // True while sliders are moved programmatically from a typed HEX value,
+    // so the slider handlers don't rewrite the HEX box under the user's caret.
+    private bool _syncingFromHex;
+
     public ColorConverterView()
     {
         InitializeComponent();
@@ -20,19 +25,39 @@ public partial class ColorConverterView : UserControl
 
     private void HexInput_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (HexInput == null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(HexInput.Text))
+        {
+            SetHexError(false);
+            return;
+        }
+
+        Color color;
         try
         {
-            if (string.IsNullOrWhiteSpace(HexInput.Text))
-                return;
-
-            var color = Utils.ColorFormatConverter.FromHex(HexInput.Text);
-            _currentColor = color;
-            UpdateColorPreview(color);
-            UpdateColorOutputs(color);
+            color = Utils.ColorFormatConverter.FromHex(HexInput.Text);
         }
         catch
         {
-            // Invalid hex, ignore
+            // Partial or invalid HEX while typing: keep the last valid color and flag it.
+            SetHexError(true);
+            return;
+        }
+
+        SetHexError(false);
+        _currentColor = color;
+        SyncSliders(color);
+        UpdateColorPreview(color);
+        UpdateColorOutputs(color);
+    }
+
+    private void SetHexError(bool hasError)
+    {
+        if (HexError != null)
+        {
+            HexError.Visibility = hasError ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 
@@ -58,7 +83,10 @@ public partial class ColorConverterView : UserControl
 
     private void UpdateFromRgb()
     {
-        if (RedSlider == null || GreenSlider == null || BlueSlider == null || AlphaSlider == null)
+        if (_syncingFromHex)
+            return;
+
+        if (RedSlider == null || GreenSlider == null || BlueSlider == null || AlphaSlider == null || HexInput == null)
             return;
 
         byte r = (byte)RedSlider.Value;
@@ -69,19 +97,44 @@ public partial class ColorConverterView : UserControl
         var color = Color.FromArgb(a, r, g, b);
         _currentColor = color;
 
+        SetHexText(color);
+        UpdateColorPreview(color);
+        UpdateColorOutputs(color);
+    }
+
+    private void SyncSliders(Color color)
+    {
+        if (RedSlider == null || GreenSlider == null || BlueSlider == null || AlphaSlider == null)
+            return;
+
+        _syncingFromHex = true;
+        try
+        {
+            RedSlider.Value = color.R;
+            GreenSlider.Value = color.G;
+            BlueSlider.Value = color.B;
+            AlphaSlider.Value = color.A;
+        }
+        finally
+        {
+            _syncingFromHex = false;
+        }
+    }
+
+    private void SetHexText(Color color)
+    {
         // Update hex input without triggering TextChanged
         HexInput.TextChanged -= HexInput_TextChanged;
         HexInput.Text = Utils.ColorFormatConverter.ToHex(color);
         HexInput.TextChanged += HexInput_TextChanged;
-
-        UpdateColorPreview(color);
-        UpdateColorOutputs(color);
+        SetHexError(false);
     }
 
     private void UpdateColorPreview(Color color)
     {
         if (ColorPreview != null)
         {
+            // The preview shows user data, so a concrete brush is intended here.
             ColorPreview.Fill = new SolidColorBrush(color);
         }
     }
@@ -132,21 +185,20 @@ public partial class ColorConverterView : UserControl
         }
     }
 
+    private void RandomColor_Click(object sender, RoutedEventArgs e)
+    {
+        var bytes = new byte[3];
+        Random.Shared.NextBytes(bytes);
+        SetColor(Color.FromArgb(255, bytes[0], bytes[1], bytes[2]));
+    }
+
     private void SetColor(Color color)
     {
         _currentColor = color;
 
-        // Update sliders
-        RedSlider.Value = color.R;
-        GreenSlider.Value = color.G;
-        BlueSlider.Value = color.B;
-        AlphaSlider.Value = color.A;
-
-        // Update hex input
-        HexInput.TextChanged -= HexInput_TextChanged;
-        HexInput.Text = Utils.ColorFormatConverter.ToHex(color);
-        HexInput.TextChanged += HexInput_TextChanged;
-
+        // Move all sliders first, then refresh once, so intermediate slider values don't flash.
+        SyncSliders(color);
+        SetHexText(color);
         UpdateColorPreview(color);
         UpdateColorOutputs(color);
     }
@@ -169,11 +221,8 @@ public partial class ColorConverterView : UserControl
                 _ => ""
             };
 
-            if (!string.IsNullOrEmpty(value))
-            {
-                Clipboard.SetText(value);
-            }
+            var label = format == "HexAlpha" ? "HEX with alpha" : format.ToUpperInvariant();
+            Notifier.CopyToClipboard(value, label);
         }
     }
 }
-
